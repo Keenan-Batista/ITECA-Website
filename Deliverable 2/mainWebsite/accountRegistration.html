@@ -1,0 +1,140 @@
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Account Registration</title>
+    <link rel="stylesheet" href="../style.css">
+</head>
+
+<header>
+    <h1><a href="mainPage.php">Marketplace</a></h1>
+    <div class="form-mainHeading">
+        <div class="form-account">
+            <a href="mainPage.php">Return to the store front</a>
+        </div>
+    </div>
+</header>
+
+<body>
+    <div class="form-accountDetails">
+        <h1>Register an account</h1>
+        <form action="accountRegistration.php" method="POST" id="accRegistration" onsubmit="return validateRegistration()">
+            <div class="form-accountRegDetails">
+                <div class="form-accountRegItem">
+                    <div class="form-inputDetails">
+                        <label for="fName">First name: </label><br>
+                        <div class="form-error">
+                            <input type="text" name="fName" id="fName">
+                            <small class="error" id="fNameError"></small>
+                        </div>
+                    </div>
+
+                    <div class="form-inputDetails">
+                        <label for="lName">Last name: </label><br>
+                        <div class="form-error">
+                            <input type="text" name="lName" id="lName">
+                            <small class="error" id="lNameError"></small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="form-accountRegDetails">
+                <div class="form-accountRegItem">
+                    <div class="form-inputDetails">
+                        <label for="username">Username: </label><br>
+                        <div class="form-error">
+                            <input type="text" name="username" id="username">
+                            <small class="error" id="usernameError"></small>
+                        </div>
+                    </div>
+
+                    <div class="form-inputDetails">
+                        <label for="phoneNum">Phone Number: </label><br>
+                        <div class="form-error">
+                            <input type="tel" name="phoneNum" id="phoneNum">
+                            <small class="error" id="phoneNumError"></small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="form-accountRegDetails">
+                <div class="form-accountRegItem">
+                    <div class="form-inputDetails form-longInputDetails">
+                        <label for="email">Email: </label><br>
+                        <div class="form-error">
+                            <input type="email" name="email" id="email">
+                            <small class="error" id="emailError"></small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="form-accountRegDetails">
+                <div class="form-accountRegItem">
+                    <div class="form-inputDetails form-longInputDetails">
+                        <label for="address">Address: </label><br>
+                        <div class="form-error">
+                            <input type="text" name="address" id="address">
+                            <small class="error" id="addressError"></small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="form-accountRegDetails">
+                <div class="form-accountRegItem">
+                    <div class="form-inputDetails form-longInputDetails">
+                        <label for="password">Password: </label><br>
+                        <div class="form-error">
+                            <input type="password" name="password" id="password">
+                            <small class="error" id="passwordError"></small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="form-accountRegDetails">
+                <div class="form-accountRegItem">
+                    <div class="form-inputDetails form-longInputDetails">
+                        <label for="conPassword">Confirm password: </label><br>
+                        <div class="form-error">
+                            <input type="password" name="conPassword" id="conPassword">
+                            <small class="error" id="conPasswordError"></small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="form-accountRegDetails">
+                <div class="form-accountRegItem">
+                    <div class="form-inputDetails">
+                        <input type="checkbox" name="notify" id="notify">
+                        <label for="notify">Notify me of any premotions on the Marketplace platform.</label>
+                    </div>
+                </div>
+            </div>
+
+            <div class="form-accountRegDetails">
+                <div class="form-accountRegItem">
+                    <div class="form-inputDetails">
+                        <input type="checkbox" name="userAgreement" id="userAgreement">
+                        <label for="userAgreement">You have read and agreed to our user agreement and privacy
+                            policy.</label>
+                        <div class="form-error">
+                            <small class="error" id="userAgreementError"></small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <button type="submit">Register</button>
+            <p>Already have an account? <a href="accountLogin.html">Log in</a></p>
+        </form>
+        <script src="../script.js"></script>
+    </div>
+</body>
+
+</html>

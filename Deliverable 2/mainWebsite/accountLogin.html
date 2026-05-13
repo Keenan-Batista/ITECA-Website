@@ -1,0 +1,47 @@
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Account Login</title>
+    <link rel="stylesheet" href="../style.css">
+</head>
+
+<header>
+    <h1><a href="mainPage.php">Marketplace</a></h1>
+    <div class="form-mainHeading">
+        <div class="form-account">
+            <a href="mainPage.php">Return to the store front</a>
+        </div>
+    </div>
+</header>
+
+<body>
+    <div class="form-accountDetails">
+        <h1>Login to an account</h1>
+        <form action="accountLogin.php" method="POST" onsubmit="return validateLogin()">
+            <div class="form-accountLogDetails">
+                <div class="form-inputDetails">
+                    <label for="username">Username: </label><br>
+                    <div class="form-error">
+                        <input type="text" name="username" id="username">
+                        <small class="error" id="usernameError"></small>
+                    </div>
+                </div>
+
+                <div class="form-inputDetails">
+                    <label for="password">Password: </label><br>
+                    <div class="form-error">
+                        <input type="password" name="password" id="password">
+                        <small class="error" id="passwordError"></small>
+                    </div>
+                </div>
+            </div>
+
+            <button type="submit" class="form-btnSpace">Login</button>
+        </form>
+        <script src="../script.js"></script>
+    </div>
+</body>
+
+</html>

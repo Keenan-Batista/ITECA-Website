@@ -1,0 +1,40 @@
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Login</title>
+    <link rel="stylesheet" href="../style.css">
+</head>
+
+<body>
+    <div class="form-adminDetails">
+        <h1>Login to an admin account</h1>
+        <form action="accountLogin.php" method="POST" onsubmit="return validateLogin()">
+            <div class="form-adminLogDetails">
+                <div class="form-inputDetails">
+                    <label for="username">Username: </label><br>
+                    <div class="form-error">
+                        <input type="text" name="username" id="username">
+                        <small class="error" id="usernameError"></small>
+                    </div>
+                </div>
+
+                <div class="form-inputDetails">
+                    <label for="password">Password: </label><br>
+                    <div class="form-error">
+                        <input type="password" name="password" id="password">
+                        <small class="error" id="passwordError"></small>
+                    </div>
+                </div>
+            </div>
+
+            <div class="form-adminLogDetails">
+                <button type="submit" class="form-btnSpace">Login</button>
+            </div>
+        </form>
+        <script src="../script.js"></script>
+    </div>
+</body>
+
+</html>

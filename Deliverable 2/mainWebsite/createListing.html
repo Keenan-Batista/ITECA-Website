@@ -1,0 +1,86 @@
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Account Registration</title>
+    <link rel="stylesheet" href="../style.css">
+</head>
+
+<header>
+    <h1><a href="mainPage.php">Marketplace</a></h1>
+    <div class="form-mainHeading">
+        <div class="form-account">
+            <a href="mainPage.php">Return to the store front</a>
+        </div>
+    </div>
+</header>
+
+<body>
+    <div class="form-accountDetails">
+        <h1>Listing details</h1>
+        <form action="createListing.php" method="POST" enctype="multipart/form-data" onsubmit="return validateListing()">
+            <div class="form-listingDetails">
+                <div class="form-inputDetails">
+                    <div class="form-error">
+                        <input type="text" name="title" id="title" placeholder="Title">
+                        <small class="error" id="titleError"></small>
+                    </div>
+                </div>
+
+                <div class="form-inputDetails">
+                    <div class="form-error">
+                        <input type="number" name="price" id="price" placeholder="Price">
+                        <small class="error" id="priceError"></small>
+                    </div>
+                </div>
+
+                <div class="form-inputDetails">
+                    <div class="form-error">
+                        <input type="number" name="inStock" id="inStock" placeholder="Stock" min=0>
+                        <small class="error" id="stockError"></small>
+                    </div>
+                </div>
+            </div>
+
+            <div class="form-listingDetails">
+                <div class="form-inputDetails">
+                    <textarea name="description" id="description" placeholder="Description(Optional)"></textarea>
+                </div>
+            </div>
+
+            <div class="form-listingDetails">
+                <div class="form-inputDetails">
+                    <label for="productCategories">Product categories: </label><br>
+                    <select name="productCategories" id="productCategories" multiple size="11">
+                        <option value="digital">Digital</option>
+                        <option value="homeMade">Home-made</option>
+                        <option value="grocery">Grocery</option>
+                        <option value="health">Health</option>
+                        <option value="collectible">Collectible</option>
+                        <option value="vehicle">Vehcile</option>
+                        <option value="toy">Toy</option>
+                        <option value="business">Business</option>
+                        <option value="clothing">Clothing</option>
+                        <option value="furniture">Furniture</option>
+                        <option value="other">Other</option>
+                    </select>
+                </div>
+
+                <div class="form-inputDetails">
+                    <label for="productVisual">Product image/video: </label><br>
+                    <div class="form-error">
+                        <input type="file" name="productVisual" id="productVisual">
+                        <small class="error" id="imageError"></small>
+                    </div>
+                </div>
+            </div>
+
+            <button type="submit" class="form-btnSpace">Create listing</button>
+        </form>
+        <script src="../script.js"></script>
+    </div>
+    </footer>
+</body>
+
+</html>
