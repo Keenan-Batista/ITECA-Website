@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Account Registration</title>
+    <title>Listing creation</title>
     <link rel="stylesheet" href="../style.css">
 </head>
 
@@ -52,8 +52,7 @@
             <div class="form-listingDetails">
                 <div class="form-inputDetails">
                     <label for="productCategories">Product categories: </label><br>
-                    <select name="productCategories" id="productCategories" multiple size="11">
-                        <option value="digital">Digital</option>
+                    <select name="productCategories" id="productCategories">
                         <option value="homeMade">Home-made</option>
                         <option value="grocery">Grocery</option>
                         <option value="health">Health</option>
@@ -70,7 +69,7 @@
                 <div class="form-inputDetails">
                     <label for="productVisual">Product image/video: </label><br>
                     <div class="form-error">
-                        <input type="file" name="productVisual" id="productVisual">
+                        <input type="file" name="productVisual" id="productVisual" accept="image/*">
                         <small class="error" id="imageError"></small>
                     </div>
                 </div>

@@ -21,20 +21,23 @@ if (isset($_SESSION["message"]) && !empty($_SESSION["message"])){
         echo "<button onclick='closeMessage()'>&times</button>";
     echo "</div>";
     unset($_SESSION["message"]);
-    echo "<script src='script.js'></script>";
+    echo "<script src='../script.js'></script>";
 }
 
 echo "<body>";
     echo "<div class='form-accountCenter'>";
         echo "<div class='vr'>";
             echo "<div class='form-accountCenterOptions'>";
-                echo "<a href='listingDatabase.php'>Listing database</a>";
+                echo "<a href='adminDatabase.php'>Admin database</a>";
             echo "</div>";
             echo "<div class='form-accountCenterOptions form-accCenterOptionPicked'>";
                 echo "<a href='buyerDatabase.php'>User database</a>";
             echo "</div>";
             echo "<div class='form-accountCenterOptions'>";
                 echo "<a href='vendorDatabase.php'>Vendor database</a>";
+            echo "</div>";
+            echo "<div class='form-accountCenterOptions'>";
+                echo "<a href='listingDatabase.php'>Listing database</a>";
             echo "</div>";
         echo "</div>";
 
@@ -44,11 +47,28 @@ echo "<body>";
             die("Connection has failed:" . $connection->connect_error);
         } else {
             echo "<div class='form-table'>";
-                echo "<form action='searchDatabase.php' method='POST'>";
+                echo "<div class='form-settingOptionsItem'>";
+                    echo "<h2>Welcome ". $_SESSION["username"] ."</h2>";
+                    if ($_SESSION["userID"] == 1){
+                        echo "<a href='adminCreation.html'><button>Create a new user account</button></a>";
+                    }
+
+                    echo "<div class='form-settingOptionsItem'>";
+                        echo "<div class='form-inputDetails'>";
+                            echo "<form action='../accountLogOut.php' method='POST'>";
+                                echo "<button>Log out</button>";
+                            echo "</form>";
+                        echo "</div>";
+                    echo "</div>";
+                echo "</div>";
+
+                echo "<form action='../searchDatabase.php' method='POST'>";
                     echo "<div class='form-searchBar'>";
                         echo "<div class='form-searchBarItem'>";
+                            echo "<input type='hidden' id='isAdmin' name='isAdmin' value='true'>";
                             echo "<label for='infoPriority'>Search by: </label>";
                             echo "<select id='infoPriority' name='infoPriority'>";
+                                echo "<option value='buyerID'>Buyer ID</option>";
                                 echo "<option value='username'>Username</option>";
                                 echo "<option value='email'>Email</option>";
                                 echo "<option value='address'>Address</option>";
@@ -57,6 +77,7 @@ echo "<body>";
 
                             echo "<label for='orderItem'>Order by: </label>";
                             echo "<select id='orderItem' name='orderItem'>";
+                                echo "<option value='buyerID'>Buyer ID</option>";
                                 echo "<option value='username'>Username</option>";
                                 echo "<option value='email'>Email</option>";
                                 echo "<option value='address'>Address</option>";
@@ -109,8 +130,8 @@ echo "<body>";
                                             echo "<input type='hidden' value='buyer' name='userType' id='userType'>";
                                             echo "<td><button type='submit' value='". $buyerDetails["buyerID"] ."' name='formBtn' id='formBtn'>Transition to vendor</button></td>";
                                         echo "</form>";
-                                        echo "<form action='deleteUser.php' method='POST'>";
-                                            echo "<input type='hidden' value='buyer' name='userType' id='userType'>";
+                                        echo "<form action='../deleteRecord.php' method='POST'>";
+                                            echo "<input type='hidden' value='buyer' name='recordType' id='recordType'>";
                                             echo "<td><button type='submit' value='". $buyerDetails["buyerID"] ."' name='formBtn' id='formBtn' class='form-redBtn'>Delete</button></td>";
                                         echo "</form>";
                                     echo "</tr>";

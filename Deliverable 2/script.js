@@ -198,6 +198,44 @@ function validateVoucher(){
     return valid;
 }
 
+function validateAdminCreation() {
+    let valid = true;
+    const username = document.getElementById("username").value.trim();
+    const password = document.getElementById("password").value.trim();
+    const conPassword = document.getElementById("conPassword").value.trim();
+
+    document.querySelectorAll(".error").forEach(
+        function (message) {
+            message.textContent = "";
+        }
+    )
+
+    if (username === "") {
+        document.getElementById("usernameError").textContent = "Username is required";
+        valid = false;
+    }
+
+    if (password === "") {
+        document.getElementById("passwordError").textContent = "Password is required";
+        valid = false;
+    }
+    else if (password.length < 8) {
+        document.getElementById("passwordError").textContent = "Password must be at least 8 characters or more in length";
+        valid = false;
+    }
+
+    if (conPassword === "") {
+        document.getElementById("conPasswordError").textContent = "Password must be repeated for confirmation";
+        valid = false;
+    }
+    else if (password !== conPassword) {
+        document.getElementById("conPasswordError").textContent = "Password and confirmation password don't match";
+        valid = false;
+    }
+
+    return valid;
+}
+
 function closeMessage(){
     let msg = document.getElementById("message");
     msg.classList.remove("msg");

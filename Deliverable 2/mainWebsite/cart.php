@@ -18,7 +18,7 @@ if (isset($_SESSION["message"]) && !empty($_SESSION["message"])){
         echo "<button onclick='closeMessage()'>&times</button>";
     echo "</div>";
     unset($_SESSION["message"]);
-    echo "<script src='script.js'></script>";
+    echo "<script src='../script.js'></script>";
 }
 
 echo "<header>";
@@ -42,7 +42,7 @@ echo "<body>";
         } else {
             echo "<div class='form-cartFlex'>";
                 echo "<div class='form-cartFlexItemLeft'>";
-                    $cart = "SELECT * FROM cartItem WHERE cartID = '". $_SESSION["cartID"] ."'";
+                    $cart = "SELECT * FROM cartItem WHERE deliveryID = '". $_SESSION["cartID"] ."'";
                     if ($cartItems = mysqli_query($connection, $cart)){
                         if(mysqli_num_rows($cartItems) > 0){
                             while($recordDetails = mysqli_fetch_array($cartItems)){

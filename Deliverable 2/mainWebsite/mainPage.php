@@ -26,7 +26,7 @@ if (isset($_SESSION["message"]) && !empty($_SESSION["message"])){
         echo "<button onclick='closeMessage()'>&times</button>";
     echo "</div>";
     unset($_SESSION["message"]);
-    echo "<script src='script.js'></script>";
+    echo "<script src='../script.js'></script>";
 }
 
 echo "<header>";
@@ -43,7 +43,7 @@ echo "<header>";
             echo "<a href=' $accountLink '>My Account</a>";
         echo "</div>";
 
-        if (isset($_SESSION["cartID"])){
+        if (isset($_SESSION["userID"])){
             echo "<a href='cart.php'><button>Cart</button></a>";
         }
         else{
@@ -54,19 +54,22 @@ echo "<header>";
 echo "</header>";
 
 echo "<body>";
-    echo "<form action='searchListings.php' method='POST'>";
+    echo "<form action='../searchDatabase.php' method='POST'>";
         echo "<div class='form-searchBar'>";
             echo "<div class='form-searchBarItem'>";
+                echo "<input type='hidden' id='isAdmin' name='isAdmin' value='false'>";
                 echo "<label for='infoPriority'>Search by: </label>";
                 echo "<select id='infoPriority' name='infoPriority'>";
                     echo "<option value='title'>Title</option>";
                     echo "<option value='price'>Price</option>";
+                    echo "<option value='category'>Category</option>";
                 echo "</select>";
 
                 echo "<label for='orderItem'>Order by: </label>";
                 echo "<select id='orderItem' name='orderItem'>";
                     echo "<option value='title'>Title</option>";
                     echo "<option value='price'>Price</option>";
+                    echo "<option value='category'>Category</option>";
                 echo "</select>";
 
                 echo "<label for='adPriority'>Asc/Desc: </label>";
@@ -91,24 +94,34 @@ echo "<body>";
             if ($listingRecords = mysqli_query($connection, $sqlStatement)){
                 if(mysqli_num_rows($listingRecords) > 0){
                     while($recordDetails = mysqli_fetch_array($listingRecords)){
-                        echo "<form action='addToCart.php' method='POST'>";
-                            echo "<div class='form-productsGridItem'>";
-                                echo "<img src='". $recordDetails["image"] ."' alt='Product.png'>";
-                                echo "<h3>". $recordDetails["title"] ."</h3>";
-                                echo "<h4>R ". $recordDetails["price"] ."</h4>";
+                        echo "<div class='form-productsGridItem'>";
+                            echo "<form action='productPage.php' method='POST'>";
+                                echo "<button type='submit' id='formBtn' name='formBtn' value='". $recordDetails["listingID"] ."'><img src='". $recordDetails["image"] ."' alt='Product.png'></button>";
+                            echo "</form>";
+                            echo "<h3>". $recordDetails["title"] ."</h3>";
+                            echo "<h4>R ". $recordDetails["price"] ."</h4>";
 
-                                if (isset($_SESSION["cartID"])){
+                            echo "<form action='addToCart.php' method='POST'>";
+                                if (isset($_SESSION["userID"])){
+                                    $deliveryDetails = mysqli_fetch_array(mysqli_query($connection, "SELECT * FROM delivery WHERE userType = '". $_SESSION["userType"] ."' AND userID = '". $_SESSION["userID"] ."' AND vendorID = '". $recordDetails["vendorID"] ."'"));
                                     if ($recordDetails["vendorID"] == $_SESSION["userID"] && $_SESSION["userType"] == 'vendor'){
-                                        echo "<button disabled name='productBtn' id='productBtn'>Your listing</button>";
+                                        echo "<button name='productBtn' id='productBtn' value='-2'>Your listing</button>";
                                     }
                                     else{
-                                        $cartItem = "SELECT * FROM cartItem WHERE cartID = '". $_SESSION["cartID"] ."' AND listingID = '". $recordDetails["listingID"] ."'";
-                                        if ($cartItems = mysqli_query($connection, $cartItem)){
-                                            if(mysqli_num_rows($cartItems) <= 0){
-                                                echo "<button type='submit' name='productBtn' id='productBtn' value='". $recordDetails["listingID"] ."'>Add to cart</button>";
-                                            }
-                                            else{
-                                                echo "<button type='submit' name='productBtn' id='productBtn' value='-1'>In cart</button>";
+                                        if (!isset($deliveryDetails["deliveryID"])){
+                                            echo "<input type='hidden' name='vendorID' id='vendorID' value='". $recordDetails["vendorID"] ."'>";
+                                            echo "<button type='submit' name='productBtn' id='productBtn' value='". $recordDetails["listingID"] ."'>Add to cart</button>";
+                                        }
+                                        else{
+                                            $cartItem = "SELECT * FROM cartItem WHERE deliveryID = '". $deliveryDetails["deliveryID"] ."' AND listingID = '". $recordDetails["listingID"] ."'";
+                                            if ($cartItems = mysqli_query($connection, $cartItem)){
+                                                if(mysqli_num_rows($cartItems) <= 0){
+                                                    echo "<input type='hidden' name='vendorID' id='vendorID' value='". $recordDetails["vendorID"] ."'>";
+                                                    echo "<button type='submit' name='productBtn' id='productBtn' value='". $recordDetails["listingID"] ."'>Add to cart</button>";
+                                                }
+                                                else{
+                                                    echo "<button type='submit' name='productBtn' id='productBtn' value='-1'>In cart</button>";
+                                                }
                                             }
                                         }
                                     }

@@ -14,6 +14,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
         $price = $_POST["price"];
         $inStock = $_POST["inStock"];
         $description = $_POST["description"];
+        $category = $_POST["productCategories"];
         $picDir = "../images/";
         $picName = basename($_FILES["productVisual"]["name"]);
         $picFilePath = $picDir . $picName;
@@ -37,8 +38,32 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
         }
 
         if (empty($errors)) {
-            $insert = $connection -> prepare("INSERT INTO listing (title, price, description, inStock, image, vendorID) VALUES (?,?,?,?,?,?)");
-            $insert -> bind_param("sdsiss", $title, $price, $description, $inStock, $picFilePath, $_SESSION["userID"]);
+            $fileNameFound = false;
+            $newFileName = $picFilePath;
+            $extraCharacters = "";
+            $loopNum = 0;
+
+            do{
+                if ($extraCharacters != ""){
+                    $characterParts = explode('.', $picFilePath);
+                    $extension = $characterParts[count($characterParts) - 1];
+                    array_pop($characterParts);
+                    $newFileName = implode('.', $characterParts) . $extraCharacters  . "." . $extension;
+                }
+
+                if (file_exists($newFileName)){
+                    $fileNameFound = true;
+                    $loopNum++;
+                    $extraCharacters = "(". $loopNum .")";
+                }
+                else{
+                    $fileNameFound = false;
+                    $picFilePath = $newFileName;
+                }
+            } while($fileNameFound == true);
+
+            $insert = $connection -> prepare("INSERT INTO listing (title, price, description, inStock, category, image, vendorID) VALUES (?,?,?,?,?,?,?)");
+            $insert -> bind_param("sdsisss", $title, $price, $description, $inStock, $category, $picFilePath, $_SESSION["userID"]);
 
             if ($insert -> execute()){
                 move_uploaded_file($_FILES["productVisual"]["tmp_name"], $picFilePath);

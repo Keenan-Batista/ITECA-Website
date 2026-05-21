@@ -1,15 +1,24 @@
 <?php
-echo "<link rel='stylesheet' href='../style.css'>";
+echo "<link rel='stylesheet' href='style.css'>";
 echo "<div class='form-accountDetails'>";
 $success = false;
 session_start();
 
 if ($_SERVER["REQUEST_METHOD"] == "POST") {
-    $connection = new mysqli("localhost", "root", "", "c2cMarketplacedb");
+    $userType = $_POST["userType"];
+    $connection = null;
+
+    if ($userType != "admin"){
+            $connection = new mysqli("localhost", "root", "", "c2cMarketplacedb");
+        }
+        else{
+            $connection = new mysqli("localhost", "root", "", "c2c_admin_db");
+        }
 
     if ($connection->connect_error) {
         die("Connection has failed:" . $connection->connect_error);
     } else {
+        $userID = $_POST["userID"];
         $password = $_POST["password"];
         $newPassword = $_POST["newPassword"];
         $conPassword = $_POST["conPassword"];
@@ -32,14 +41,15 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
             $errors[] = "New password and confirmation password don't match";
         }
 
-        $user = "SELECT * FROM ". $_SESSION["userType"] ." WHERE ". $_SESSION["userType"] ."ID = '". $_SESSION["userID"] ."'";
+        $user = "SELECT * FROM $userType WHERE ". $userType ."ID = '$userID'";
+        $userDetails = null;
         $userDetails = mysqli_fetch_array(mysqli_query($connection, $user));
         if ($password !== $userDetails["password"]){
             $errors[] = "The password is incorrect";
         }
 
         if (empty($errors)) {
-            $update = "Update ". $_SESSION["userType"] ." SET password = '$newPassword' WHERE ". $_SESSION["userType"] ."ID = '". $_SESSION["userID"] ."'";
+            $update = "Update $userType SET password = '$newPassword' WHERE ". $userType ."ID = '$userID'";
             if ($connection -> query($update) === true){
                 $_SESSION["message"] = "Password changed successfully";
                 $success = true;
@@ -52,7 +62,13 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
                 echo "<h4>*$error</h4>";
             }
             echo "</div>";
-            echo "<a href='accountCenter(PassAndSec).php' class='form-returnLink'>Return to account center</a>";
+
+            if ($userType != "admin"){
+                echo "<a href='mainWebsite/accountCenter(PassAndSec).php' class='form-returnLink'>Return to account center</a>";
+            }
+            else{
+                echo "<a href='adminWebsite/adminDatabase.php' class='form-returnLink'>Return to admin database</a>";
+            }
         }
     }
     $connection->close();
@@ -64,6 +80,11 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
 echo "</div>";
 
 if ($success == true){
-    header('Location:accountCenter(PassAndSec).php');
+    if ($userType != "admin"){
+        header('Location:mainWebsite/accountCenter(PassAndSec).php');
+    }
+    else{
+        header('Location:adminWebsite/adminDatabase.php');
+    }
 }
 ?>

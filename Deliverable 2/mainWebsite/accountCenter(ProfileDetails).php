@@ -19,7 +19,7 @@ if (isset($_SESSION["message"]) && !empty($_SESSION["message"])){
         echo "<button onclick='closeMessage()'>&times</button>";
     echo "</div>";
     unset($_SESSION["message"]);
-    echo "<script src='script.js'></script>";
+    echo "<script src='../script.js'></script>";
 }
 
 echo "<header>";
@@ -96,8 +96,9 @@ echo "<body>";
                                     echo "<button type='submit' name='updateBtn' id='updateBtn' value='". $recordDetails["listingID"] ."'>Update stock</button>";
                                 echo "</form>";
 
-                                echo "<form action='removeListing.php' method='POST'>";
-                                    echo "<button type='submit' name='removeBtn' id='removeBtn' value='". $recordDetails["listingID"] ."'>Remove listing</button>";
+                                echo "<form action='../deleteRecord.php' method='POST'>";
+                                    echo "<input type='hidden' value='listing' name='recordType' id='recordType'>";
+                                    echo "<button type='submit' name='formBtn' id='formBtn' value='". $recordDetails["listingID"] ."'>Remove listing</button>";
                                 echo "</form>";
                             echo "</div>";
                         echo "</div>";
@@ -109,7 +110,7 @@ echo "<body>";
 
         echo "<div class='form-settingOptionsItem'>";
             echo "<div class='form-inputDetails'>";
-                echo "<form action='accountLogOut.php' method='POST'>";
+                echo "<form action='../accountLogOut.php' method='POST'>";
                     echo "<button>Log out</button>";
                 echo "</form>";
             echo "</div>";

@@ -42,13 +42,17 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
 
                 if ($userType == 'vendor'){
                     $listing = "SELECT * FROM listing WHERE vendorID = '". $userDetails["vendorID"] ."'";
-                    $listingDetails = mysqli_fetch_array(mysqli_query($connection, $listing));
-                    unlink($listingDetails["image"]);
-
-                    $deleteListings = "Delete FROM listing WHERE vendorID = '". $userDetails["vendorID"] ."'";
-                    $deleteCartItems = "Delete FROM cartItem WHERE listingID = '". $listingDetails["listingID"] ."'";
-                    mysqli_query($connection, $deleteListings);
-                    mysqli_query($connection, $deleteCartItems);
+                    if ($listingDetails = mysqli_query($connection, $listing)){
+                        if(mysqli_num_rows($listingDetails) > 0){
+                            while($recordDetails = mysqli_fetch_array($listingDetails)){
+                                unlink(substr($recordDetails["image"], 3));
+                                $deleteListings = "Delete FROM listing WHERE listingID = '". $recordDetails["listingID"] ."'";
+                                mysqli_query($connection, $deleteListings);
+                                $deleteCartListings = "Delete FROM cartItem WHERE listingID = '". $recordDetails["listingID"] ."'";
+                                mysqli_query($connection, $deleteCartListings);
+                            }
+                        }
+                    }
                 }
                 $_SESSION["message"] = "Account transitioned successfully";
                 $success = true;
@@ -78,6 +82,6 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
 }
 
 if ($success == true){
-    header('Location:buyerDatabase.php');
+    header('Location:'. $userType .'Database.php');
 }
 ?>

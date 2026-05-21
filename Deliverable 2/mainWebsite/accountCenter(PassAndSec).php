@@ -18,7 +18,7 @@ if (isset($_SESSION["message"]) && !empty($_SESSION["message"])){
         echo "<button onclick='closeMessage()'>&times</button>";
     echo "</div>";
     unset($_SESSION["message"]);
-    echo "<script src='script.js'></script>";
+    echo "<script src='../script.js'></script>";
 }
 
 echo "<header>";
@@ -56,13 +56,17 @@ echo "<body>";
                 echo "</div>";
 
                 echo "<div class='form-settingOptionsItem'>";
-                    echo "<button><a href='changePassword.html' class='form_buttonLink'>Change password</a></button>";
+                    echo "<form action='../changePasswordForm.php' method='POST'>";
+                        echo "<input type='hidden' value='". $_SESSION["userType"] ."' name='userType' id='userType'>";
+                        echo "<button type='submit' value='". $_SESSION["userID"] ."' id='formBtn' name='formBtn'>Change password</button>";
+                    echo "</form>";
                 echo "</div>";
 
                 echo "<div class='form-settingOptionsItem'>";
                     echo "<div class='form-inputDetails'>";
-                        echo "<form action='deleteAccount.php' method='POST'>";
-                            echo "<button id='btnDelAccount' name='btnDelAccount' type='submit'>Delete account</button>";
+                        echo "<form action='../deleteRecord.php' method='POST'>";
+                            echo "<input type='hidden' value='". $_SESSION["userType"] ."' name='recordType' id='recordType'>";
+                            echo "<button type='submit' value='". $_SESSION["userID"] ."' id='formBtn' name='formBtn'>Delete account</button>";
                         echo "</form>";
                     echo "</div>";
                 echo "</div>";

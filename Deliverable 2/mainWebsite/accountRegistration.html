@@ -19,7 +19,7 @@
 <body>
     <div class="form-accountDetails">
         <h1>Register an account</h1>
-        <form action="accountRegistration.php" method="POST" id="accRegistration" onsubmit="return validateRegistration()">
+        <form action="accountRegistration.php" method="POST" id="accRegistration" enctype="multipart/form-data" onsubmit="return validateRegistration()">
             <div class="form-accountRegDetails">
                 <div class="form-accountRegItem">
                     <div class="form-inputDetails">
@@ -131,7 +131,7 @@
             </div>
 
             <button type="submit">Register</button>
-            <p>Already have an account? <a href="accountLogin.html">Log in</a></p>
+            <p>Already have an account? <a href="../accountLogin.html">Log in</a></p>
         </form>
         <script src="../script.js"></script>
     </div>
