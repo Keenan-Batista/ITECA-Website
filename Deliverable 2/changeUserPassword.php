@@ -6,18 +6,16 @@ session_start();
 
 if ($_SERVER["REQUEST_METHOD"] == "POST") {
     $userType = $_POST["userType"];
+    $connectionActive = false;
+    mysqli_report(MYSQLI_REPORT_ERROR | MYSQLI_REPORT_STRICT);
     $connection = null;
 
-    if ($userType != "admin"){
-            $connection = new mysqli("localhost", "root", "", "c2cMarketplacedb");
-        }
-        else{
-            $connection = new mysqli("localhost", "root", "", "c2c_admin_db");
-        }
+    try{
+        $connection = new mysqli("localhost", "root", "", "c2cMarketplacedb");
+        mysqli_autocommit($connection, false);
+        mysqli_begin_transaction($connection);
+        $connectionActive = true;
 
-    if ($connection->connect_error) {
-        die("Connection has failed:" . $connection->connect_error);
-    } else {
         $userID = $_POST["userID"];
         $password = $_POST["password"];
         $newPassword = $_POST["newPassword"];
@@ -41,20 +39,18 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
             $errors[] = "New password and confirmation password don't match";
         }
 
-        $user = "SELECT * FROM $userType WHERE ". $userType ."ID = '$userID'";
-        $userDetails = null;
-        $userDetails = mysqli_fetch_array(mysqli_query($connection, $user));
-        if ($password !== $userDetails["password"]){
-            $errors[] = "The password is incorrect";
+        $userDetails = mysqli_fetch_array(mysqli_execute_query($connection, "SELECT * FROM $userType WHERE ". $userType ."ID = ?", [$userID]));
+        if (!password_verify($password, $userDetails["password"])){
+            $errors[] = "Password is incorrect";
         }
 
         if (empty($errors)) {
-            $update = "Update $userType SET password = '$newPassword' WHERE ". $userType ."ID = '$userID'";
-            if ($connection -> query($update) === true){
-                $_SESSION["message"] = "Password changed successfully";
-                $success = true;
-            }
-        } else {
+            mysqli_execute_query($connection, "Update $userType SET password = ? WHERE ". $userType ."ID = ?", [password_hash($newPassword, PASSWORD_DEFAULT), $userID]);
+            $_SESSION["message"] = "Password changed successfully";
+            mysqli_commit($connection);
+            $success = true;
+        }
+        else {
             echo "<h1>Account login error</h1>";
             echo "<h3>Password couldn't be changed due to the following error(s):</h3>";
             echo "<div class='form-errorBoard error'>";
@@ -64,19 +60,38 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
             echo "</div>";
 
             if ($userType != "admin"){
-                echo "<a href='mainWebsite/accountCenter(PassAndSec).php' class='form-returnLink'>Return to account center</a>";
+                echo "<a href='mainWebsite/accountCenter(PassAndSec).php' class='form-returnLink'>Return to Account Center</a>";
             }
             else{
                 echo "<a href='adminWebsite/adminDatabase.php' class='form-returnLink'>Return to admin database</a>";
             }
         }
     }
-    $connection->close();
-} else {
-    echo "<h1>Access is denied</h1>";
-    echo "<h3>You must first complete the password form</h3>";
-}
+    catch(Exception $error){
+        echo "<h1>Account login error</h1>";
+        echo "<h3>Password couldn't be changed due to the following error(s):</h3>";
+        echo "<div class='form-errorBoard error'>";
+            echo "<h4>*Error: ". $error->getMessage() ."</h4>";
+        echo "</div>";
 
+        if ($userType != "admin"){
+            echo "<a href='mainWebsite/accountCenter(PassAndSec).php' class='form-returnLink'>Return to Account Center</a>";
+        }
+        else{
+            echo "<a href='adminWebsite/adminDatabase.php' class='form-returnLink'>Return to admin database</a>";
+        }
+
+        if ($connectionActive == true){
+            mysqli_rollback($connection);
+        }
+    }
+
+    if ($connection != null){
+        $connection->close();
+    }
+} else {
+    $_SESSION["message"] = "Error: POST error occured";
+}
 echo "</div>";
 
 if ($success == true){

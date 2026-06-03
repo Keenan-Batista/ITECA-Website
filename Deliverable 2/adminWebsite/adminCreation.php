@@ -2,14 +2,19 @@
 echo "<link rel='stylesheet' href='../style.css'>";
 echo "<div class='form-accountDetails'>";
 $success = false;
+$connectionActive = false;
+session_start();
 
 if ($_SERVER["REQUEST_METHOD"] == "POST") {
-    $connection = new mysqli("localhost", "root", "", "c2c_admin_db");
+    mysqli_report(MYSQLI_REPORT_ERROR | MYSQLI_REPORT_STRICT);
+    $connection = null;
 
-    if ($connection->connect_error) {
-        die("Connection has failed:" . $connection->connect_error);
-    }
-    else {
+    try{
+        $connection = new mysqli("localhost", "root", "", "c2cMarketplacedb");
+        mysqli_autocommit($connection, false);
+        mysqli_begin_transaction($connection);
+        $connectionActive = true;
+
         $username = $_POST["username"];
         $password = $_POST["password"];
         $conPassword = $_POST["conPassword"];
@@ -19,8 +24,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
             $errors[] = "Username is required";
         }
         else{
-            $findUsernameSQL = "SELECT username FROM admin WHERE username = '$username'";
-            $sqlUsername = mysqli_query($connection, $findUsernameSQL);
+            $sqlUsername = mysqli_execute_query($connection, "SELECT * FROM admin WHERE username = '$username'");
             if (mysqli_num_rows($sqlUsername) > 0){
                 $errors[] = "Username already exists";
             }
@@ -39,23 +43,10 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
         }
 
         if (empty($errors)) {
-            $insert = $connection -> prepare("INSERT INTO admin (username, password) VALUES (?,?)");
-            $insert -> bind_param("ss", $username, $password);
-
-            if ($insert -> execute()){
-                session_start();
-                $success = true;
-                $_SESSION["message"] = "Account registered successfully";
-            }
-            else{
-                echo "<h1>Admin creation error</h1>";
-                echo "<h3>Account couldn't be registered due to the following errors:</h3>";
-                echo "<div class='form-errorBoard error'>";
-                    echo "<h4>". $insert -> error ."</h4>";
-                echo "</div>";
-                echo "<a href='adminCreation.html' class='form-returnLink'>Return to account creation page</a>";
-            }   
-            $insert -> close();         
+            mysqli_execute_query($connection, "INSERT INTO admin (username, password) VALUES (?, ?)", [$username, password_hash($password, PASSWORD_DEFAULT)]);
+            $success = true;
+            $_SESSION["message"] = "Account registered successfully";  
+            mysqli_commit($connection);     
         } else {
             echo "<h1>Admin creation error</h1>";
                 echo "<h3>Account couldn't be registered due to the following errors:</h3>";
@@ -67,12 +58,25 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
             echo "<a href='adminCreation.html' class='form-returnLink'>Return to account creation page</a>";
         }
     }
-    $connection -> close();
-} else {
-    echo "<h1>Access is denied</h1>";
-    echo "<h3>You must first complete the account creation form</h3>";
-}
+    catch(Exception $error){
+        echo "<h1>Admin creation error</h1>";
+        echo "<h3>Account couldn't be registered due to the following errors:</h3>";
+        echo "<div class='form-errorBoard error'>";
+            echo "<h4>*Error: ". $error->getMessage() ."</h4>";
+        echo "</div>";
+        echo "<a href='adminCreation.html' class='form-returnLink'>Return to account creation page</a>";
 
+        if ($connectionActive == true){
+            mysqli_rollback($connection);
+        }
+    }
+    if ($connection != null){
+        $connection->close();
+    }
+
+} else {
+    $_SESSION["message"] = "Error: POST error occured";
+}
 echo "</div>";
 
 if ($success == true){

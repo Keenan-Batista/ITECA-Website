@@ -1,60 +1,50 @@
 <?php
-echo "<link rel='stylesheet' href='../style.css'>";
-echo "<div class='form-accountDetails'>";
-$success = false;
+session_start();
+$success = true;
 
 if ($_SERVER["REQUEST_METHOD"] == "POST") {
-    session_start();
-    $errors = [];
     $fundInc = $_POST["fundInc"];
-    $connection = new mysqli("localhost", "root", "", "c2cMarketplacedb");
+    mysqli_report(MYSQLI_REPORT_ERROR | MYSQLI_REPORT_STRICT);
+    $connection = null;
+    $connectionActive = false;
 
-    if ($connection->connect_error) {
-        die("Connection has failed:" . $connection->connect_error);
-    }
-    else {
+    try{
+        $connection = new mysqli("localhost", "root", "", "c2cMarketplacedb");
+        mysqli_autocommit($connection, false);
+        mysqli_begin_transaction($connection);
+        $connectionActive = true;
+
         if (empty($fundInc)){
-            $errors = ["Voucher amount is required"];
+            $_SESSION["message"] = "Voucher amount is required";
+            $success = false;
         }
         else if ($fundInc < 25 || $fundInc > 10000){
-            $errors = ["Invalid voucher amount! The voucher amount can only be between R25 and R10000"];
+            $_SESSION["message"] = "Invalid voucher amount! The voucher amount can only be between R25 and R10000";
+            $success = false;
         }
 
-        if (empty($errors)) {
-            $user = "SELECT * FROM ". $_SESSION["userType"] ." WHERE ". $_SESSION["userType"] ."ID = '". $_SESSION["userID"] ."'";
-            $userDetails = mysqli_fetch_array(mysqli_query($connection, $user));
+        if ($success == true) {
+            $userDetails = mysqli_fetch_array(mysqli_execute_query($connection, "SELECT * FROM ". $_SESSION["userType"] ." WHERE ". $_SESSION["userType"] ."ID = ?", [$_SESSION["userID"]]));
             $totalMoney = $userDetails["eWalletAmount"] + $fundInc;
-            $update = "UPDATE ". $_SESSION["userType"] ." SET eWalletAmount = $totalMoney WHERE ". $_SESSION["userType"] ."ID = '". $_SESSION["userID"] ."'";
-            
-            if ($connection -> query($update) === true){
-                $success = true;
-                $_SESSION["message"] = "Voucher redeemed successfully";
-            }
-            else{
-                echo "<h3>Voucher couldn't be redeemed due to the following errors:</h3>";
-                echo "<div class='form-errorBoard error'>";
-                    echo "<h4>*". $connection -> error ."</h4>";
-                echo "</div>";
-                echo "<a href='cart.php' class='form-returnLink'>Return to cart</a>";
-            }   
-        }
-        else{
-            echo "<h3>Voucher couldn't be redeemed due to the following errors:</h3>";
-                echo "<div class='form-errorBoard error'>";
-                foreach ($errors as $error) {
-                    echo "<h4>$error</h4>";
-                }
-            echo "</div>";
-            echo "<a href='cart.php' class='form-returnLink'>Return to cart</a>";
+            mysqli_execute_query($connection, "UPDATE ". $_SESSION["userType"] ." SET eWalletAmount = ? WHERE ". $_SESSION["userType"] ."ID = ?", [$totalMoney, $_SESSION["userID"]]);
+
+            $_SESSION["message"] = "Voucher redeemed successfully";
+            mysqli_commit($connection); 
         }
     }
-    $connection -> close();
-} else {
-    echo "<h1>An error occurred</h1>";
-}
-echo "</div>";
+    catch(Exception $error){
+        $_SESSION["message"] = "Error: ". $error->getMessage();
+        if ($connectionActive == true){
+            mysqli_rollback($connection);
+        }
+    }
 
-if ($success == true){
-    header('Location:cart.php');
+    if ($connection != null){
+        $connection->close();
+    }
+} else {
+    $_SESSION["message"] = "Error: POST error occured";
 }
+
+header('Location:cart.php');
 ?>

@@ -1,8 +1,29 @@
+h1, h2, h3, h4{
+    font-family: 'Times New Roman', Times, serif;
+    overflow: auto;
+    overflow-wrap: anywhere;
+}
+
+label{
+    font-family: Arial, Helvetica, sans-serif;
+}
+
 header{
     display: flex;
-    background-color: blue;
-    margin-bottom: 5pt;
+    position: sticky;
+    top: 0;
+    background-image: linear-gradient(to right, teal, purple);
+    width: auto;
+    margin-top: 0pt;
+    margin-bottom: 0pt;
     align-items: center;
+
+    border-right: 0pt;
+    border-left: 0pt;
+    border-top: 0pt;
+    border-bottom: 2pt;
+    border-color: black;
+    border-style: solid;
     justify-content: space-between;
 }
 
@@ -51,7 +72,7 @@ header a{
 
 button{
     display: block;
-    padding: 10px;
+    padding: 6px;
     margin-left: 10px;
     border-radius: 10pt;
     border-color: black;
@@ -60,20 +81,47 @@ button{
     font-weight: bold;
     font-size: large;
     cursor: pointer;
+    font-size: larger;
 }
 
 .msg{
     display: flex;
-    font-family: 'Times New Roman', Times, serif;
-    font-size: 20pt;
-    padding: 4pt;
+    font-family: 'Courier New', Courier, monospace;
+    font-size: large;
+    font-weight: bold;
     color: white;
     justify-content: space-between;
     background-color: green;
+
+    border-color: darkgreen;
+    border-style: solid;
+    border-right: 0pt;
+    border-left: 0pt;
+    border-top: 0pt;
+    border-bottom: 2pt;
+
+
     margin-top: 0pt;
-    margin-bottom: 2pt;
+    margin-bottom: 0pt;
     margin-left: 0pt;
     margin-right: 0pt;
+}
+
+.msg p{
+    margin-left: 4pt;
+}
+
+.msg button{
+    padding: 12pt;
+    font-size: large;
+    align-self: center;
+    margin-top: 0pt;
+    margin-bottom: 0pt;
+    margin-right: 4pt;
+    background-color: lightgreen;
+    width: fit-content;
+    height: fit-content;
+    border-style: none;
 }
 
 .hide{
@@ -95,13 +143,10 @@ button{
     gap: 6pt;
     align-self: stretch;
     align-content: center;
-    background-color: purple;
 }
 
-.form-account{
-    display: block;
-    align-self: stretch;
-    align-content: center;
+.form-mainHeading button{
+    padding: 6px;
 }
 
 .form-mainHeading a{
@@ -117,50 +162,65 @@ button{
     color: yellow;
 }
 
-.form-Cart{
+.form-account{
+    display: block;
+    align-self: stretch;
+    align-content: center;
+}
+
+.form-quantityBtn{
+    display: block;
+    justify-items: right;
+    justify-content: right;
+}
+
+.form-listingList{
     display: flex;
+    width: 80%;
+    justify-self: center;
     justify-content: space-between;
-    background-color: aquamarine;
+    background-color: gainsboro;
+
     border-radius: 10pt;
     border-color: gray;
     border-style: solid;
     margin-bottom: 10pt;
     margin-right: 5pt;
     margin-left: 5pt;
+    margin-top: 0pt;
 }
 
-.form-Cart img{
-    display: block;
-    background-color: plum;
+.form-listingList img{
     width: 200px;
     height: 200px;
+    margin-bottom: 2pt;
     object-fit: contain;
-    margin-top: 0px;
-    margin-right: 0px;
-    margin-left: 0px;
-    margin-bottom: 0px;
-    cursor: zoom-in;
-    border-radius: 10pt;
-    padding: 1pt;
 }
 
-.form-Cart button{
+.form-listingList input{
     margin-left: 0pt;
     margin-right: 0pt;
+    margin-bottom: 4pt;
+    margin-top: 4pt;
+}
+
+.form-listingList button{
+    margin-right: 0pt;
+    justify-self: right;
 }
 
 .form-cartLeftItem{
     display: block;
     margin-left: 5pt;
-    background-color: aqua;
 }
 
 .form-cartRightItem{
     display: block;
+    text-align: right;
     margin-right: 5pt;
     justify-items: right;
-    align-content: start;
-    background-color: palegreen;
+    justify-content: right;
+    align-content: space-between;
     margin-bottom: 0pt;
     margin-top: 0pt;
 }
@@ -170,46 +230,48 @@ button{
 }
 
 body{
-    background-color: lightgrey;
+    background-image: repeating-linear-gradient(to bottom right, turquoise, orchid, turquoise);
     border-radius: 10pt;
+    margin: 0pt;
+    width: auto;
     border-color: black;
 }
 
 .form-productsGridContainer{
     display: grid;
     gap: 5px;
-    background-color: rebeccapurple;
-    grid-template-columns: repeat(4, 1fr);
+    margin-right: 8px;
+    margin-left: 8px;
+    width: auto;
+    grid-template-columns: repeat(auto-fit, minmax(180pt, 1fr));
     align-content: space-evenly;
     justify-items: center;
 }
 
 .form-productsGridItem{
-    margin-top: 5px;
-    margin-right: 5px;
-    margin-left: 5px;
-    margin-bottom: 5px;
-    width: 240pt;
-    height: 320pt;
-
+    height: fit-content;
+    width: 180pt;
+    background-image: linear-gradient(to bottom right, white, gray);
+    margin-bottom: 8px;
     border-radius: 5px;
     border-color: black;
-    outline: 1px;
-    outline-color: black;
-    outline-style: solid;
-    background-color: white;
+    border-width: 1pt;
+    border-style: solid;
+    box-shadow: 4pt 4pt rgba(128, 128, 128, 0.5);
+}
+
+.form-productsGridItem h2{
+    font-size: large;
 }
 
 .form-productsGridItem h3{
     margin-left: 10px;
-    font-size: 18pt;
+    font-size: large;
     margin-bottom: 5px;
 }
 
 .form-productsGridItem h4{
     margin-left: 10px;
-    color: red;
-    font-weight: bold;
     font-size: large;
     margin-top: 0px;
     margin-right: 0px;
@@ -219,29 +281,68 @@ body{
 .form-productsGridItem button{
     margin-right: 10px;
     justify-self: right;
-    margin-bottom: 10pt;
+    margin-bottom: 0px;
+    margin-top: 0px;
 }
 
 .form-productsGridItem img{
     display: block;
-    width: 250px;
-    height: 250px;
+    width: 100px;
+    height: 100px;
     object-fit: contain;
-    margin-top: 0px;
-    margin-right: auto;
-    margin-left: auto;
-    margin-bottom: 0px;
-    cursor: zoom-in;
     border-radius: 10pt;
     padding: 4pt;
 }
 
+.form-cost{
+    color: darkred;
+    font-weight: bold;
+}
+
+.form-profit{
+    color: darkgreen;
+    font-weight: bold;
+}
+
+.form-productsGridItemImage{
+    cursor: pointer;
+    margin-top: 5px;
+    justify-items: center;
+}
+
+.form-productsGridItemImage button{
+    background-color: rgba(255, 255, 255, 0);
+    border-style: none;
+}
+
+.form-productsGridVendor{
+    display: block;
+    margin-right: 8px;
+    margin-left: 8px;
+    justify-items: right;
+}
+
+.form-productsGridVendor h2{
+    margin-top: 0px;
+    margin-bottom: 8px;
+}
+
+.form-productsGridVendor h3{
+    margin-top: 0px;
+    margin-bottom: 8px;
+    font-size: 14pt;
+}
+
 .form-accountDetails{
-    background-color: white;
+    background-image: linear-gradient(to bottom right, lightgray, wheat);
+    width: auto;
+    margin-top: 10pt;
+    margin-left: 10pt;
+    margin-right: 10pt;
+    margin-bottom: 10pt;
+
     border-radius: 10pt;
-    margin-left: 100pt;
-    margin-right: 100pt;
-    box-shadow: 2pt 2pt gray;
+    box-shadow: 4pt 4pt rgba(128, 128, 128, 0.5);
     text-align: left;
     padding: 5pt;
 }
@@ -305,14 +406,22 @@ body{
 .form-listingDetails{
     display: flex;
     align-items: start;
-    justify-content: left;
-    margin-left: 10pt;
+    justify-content: center;
     padding: 10pt;
     gap: 10pt;
 }
 
+.form-listingDetails input{
+    width: 100%;
+}
+
+.form-listingDetails textarea{
+    font-size: large;
+}
+
 label{
     justify-self: left;
+    margin-bottom: 2pt;
 }
 
 input{
@@ -323,16 +432,19 @@ input{
 }
 
 textarea{
-    width: 400%;
-    height: 200%;
+    box-sizing: border-box;
+    resize: none;
+    font-size: 12pt;
+    width: 75%;
 }
 
 .form-inputDetails{
-    background-color: wheat;
+    display: inline-block;
+    justify-self: center;
 }
 
 .form-longInputDetails input{
-    width: 206%;
+    width: 204%;
 }
 
 .form-btnSpace{
@@ -350,41 +462,68 @@ hr{
 }
 
 .vr{
-    border-right: 2pt solid lightgray;
-    height:auto;
+    border-right: 2pt solid gray;
+    height: auto;
     margin-top: 0px;
     margin-right: 0px;
     margin-left: 0px;
     margin-bottom: 0px;
 }
 
+.form-title{
+    display: block;
+    justify-self: center;
+}
+
 .form-accountCenter{
     display: flex;
-    height: auto;
+    height: fit-content;
+    gap: 5pt;
+    margin-top: 10pt;
+    margin-left: 10pt;
+    margin-right: 10pt;
+    margin-bottom: 10pt;
 }
 
 .form-accountCenterOptions{
-    flex: 0.6;
-    display: flex;
-    background-color: wheat;
-    justify-content: center;
-}
+    display: block;
+    flex: 0.5;
+    background-color: lightgray;
+    justify-items: center;
+    height: fit-content;
 
-.form-accountCenterOptions a{
-    background-color: white;
-    color: black;
+    padding: 6pt;
     border-style: none;
     border-radius: 10px;
-    transition: color 0.1s;
-    text-decoration: none;
-    margin-bottom: 5px;
-    margin-top: 5px;
-    margin-left: 5pt;
-    margin-right: 5pt;
-    padding: 10px;
+    border-top-right-radius: 0px;
+    border-bottom-right-radius: 0px;
 }
 
-.form-accountCenterOptions a:hover{
+.form-accountCenterOptions h1{
+    overflow-wrap: normal
+}
+
+.form-accountCenterOptionsItem{
+    display: block;
+    margin-top: 5pt;
+    margin-bottom: 5pt;
+    width: 100%;
+    text-align: center;    
+}
+
+.form-accountCenterOptionsItem a{
+    display: block;
+    color: black;
+    width: 100%;
+    text-decoration: none;
+    background-color: white;
+    border-style: none;
+    border-radius: 10px;
+    padding: 10px 0px;
+    transition: color 0.1s;
+}
+
+.form-accountCenterOptionsItem a:hover{
     background-color: rgb(60, 60, 60);
     color: white;
 }
@@ -395,7 +534,6 @@ hr{
 }
 
 .form-accountCenter img{
-    border-radius: 100pt;
     width: 150pt;
     height: 150pt;
     border-color: black;
@@ -403,18 +541,95 @@ hr{
 }
 
 .form-settingOptions{
-    flex: 2.4;
-    background-color: lightcyan;
+    display: block;
+    flex: 2.5;
+    height: fit-content;
+    width: auto;
+    background-image: linear-gradient(to bottom right, lightgray, wheat);
     justify-items: left;
+
+    padding: 6pt;
+    border-style: none;
+    border-radius: 10px;
+    border-top-left-radius: 0px;
+}
+
+.form-settingOptions h1{
+    margin-left: 5pt;
 }
 
 .form-settingOptionsItem{
     display: flex;
-    justify-content: space-evenly;
-    margin-left: 10pt;
-    margin-right: 10pt;
-    gap: 10pt;
-    padding: 10pt;
+    gap: 5pt;
+    padding: 5pt;
+}
+
+.form-settingOptionsItem button{
+    margin-bottom: 0pt;
+}
+
+.form-settingOptionsSideItems{
+    display: flex;
+    box-sizing: border-box;
+    width: 98%;
+    justify-content: space-between;
+    justify-items: left;
+    margin-top: 4pt;
+    padding: 0pt;
+    margin-left: 5pt;
+    margin-right: 5pt;
+}
+
+.form-deliveryForms{
+    display: grid;
+    width: auto;
+    justify-self: center;
+    justify-items: left;
+    background-color: whitesmoke;
+
+    border-radius: 10pt;
+    border-color: black;
+    border-style: solid;
+    border-width: 1px;
+    margin-bottom: 10pt;
+    margin-top: 0pt;
+    padding: 5pt;
+}
+
+.form-deliveryForms h2{
+    margin-top: 2pt;
+    margin-bottom: 0pt;
+}
+
+.form-deliveryForms h3{
+    margin-bottom: 5pt;
+}
+
+.form-deliveryFormsAddress{
+    display: block;
+    border-radius: 5pt;
+    background-color: gainsboro;
+    padding: 5pt;
+    margin-bottom: 0pt;
+}
+
+.form-deliveryForms button{
+    margin-top: 0pt;
+    margin-bottom: 0pt;
+    justify-self: left;
+}
+
+.form-deliveryFormsAddress input{
+    margin-right: 8pt;
+}
+
+.form-deliveryFormsAddress input[type='text']{
+    width: 400px;
+}
+
+.form-deliveryFormsAddressFlex{
+    display: flex;
+    align-items: center;
 }
 
 .form-adminDetails{
@@ -422,7 +637,7 @@ hr{
     border-radius: 10pt;
     margin-left: 200pt;
     margin-right: 200pt;
-    box-shadow: 2pt 2pt gray;
+    box-shadow: 4pt 4pt rgba(128, 128, 128, 0.5);
     padding: 5pt;
 }
 
@@ -450,18 +665,41 @@ hr{
     justify-content: space-evenly;
 }
 
-.form-table{
-    flex: 2.4;
-    background-color: lightcyan;
+table{
+    display: block;
+    max-width: 100%;
+    border-collapse: collapse;
+    table-layout: auto;
+    overflow-x: auto;
+}
+
+th{
+    position: sticky;
+}
+
+th, td{
+    font-size: medium;
+    padding: 4pt;
 }
 
 table, th, td{
-    border-collapse: collapse;
     border-width: 1pt;
     border-color: black;
     border-style: solid;
-    padding: 4pt;
     text-align: center;
+}
+
+.form-databaseBlock{
+    display: block;
+    justify-self: center;
+    justify-items: center;
+    box-sizing: border-box;
+    width: 800px;
+}
+
+.form-tableHead{
+    background-color: gray;
+    color: white;
 }
 
 .form-redBtn{
@@ -483,7 +721,6 @@ table, th, td{
 }
 
 .form-cartFlex{
-    background-color: purple;
     display: flex;
     flex-wrap: nowrap;
     padding: 5pt;
@@ -492,72 +729,197 @@ table, th, td{
 }
 
 .form-cartFlexItemLeft{
-    background-color: burlywood;
     flex: 2.75;
 }
 
 .form-cartFlexItemRight{
-    background-color: red;
     flex: 1.25;
 }
 
 .form-checkout{
+    width: auto;
+    justify-items: left;
     background-color: white;
     border-radius: 10pt;
-    box-shadow: 2pt 2pt gray;
+    box-shadow: 4pt 4pt rgba(128, 128, 128, 0.5);
     padding: 5pt;
     margin-bottom: 5pt;
 }
 
+.form-checkout h2{
+    font-size: large;
+    overflow: auto;
+    overflow-wrap: anywhere;
+}
+
+.form-checkout h3{
+    font-size: large;
+    justify-self: center;
+    margin-bottom: 4pt;
+}
+
+.form-checkout label{
+    font-size: small;
+}
+
+.form-checkout input{
+    font-size: small;
+    margin-top: 2pt;
+}
+
+.form-checkout button{
+    font-size: medium;
+    margin-left: 0px;
+    margin-right: 0px;
+}
+
+.form-centeredBar{
+    display: block;
+    width: 100%;
+    justify-items: center;
+}
+
 .form-searchBar{
     display: flex;
+    width: auto;
+    background-image: linear-gradient(to bottom right, white, gray);
+    padding: 4pt;
     justify-content: space-between;
     align-items: center;
-    background-color: gray;
-    margin-top: 5pt;
+    
+    border-radius: 10pt;
+    margin-top: 10pt;
     margin-left: 5pt;
     margin-right: 5pt;
 }
 
 .form-searchBarItem{
-    display: inline;
-    background-color: aqua;
-}
-
-.form-searchBarItem select{
-    margin-right: 15pt;
-}
-
-.form-productPage{
-    display: grid;
-    background-color: aqua;
+    display: flex;
+    flex: 1.4;
+    align-self: center;
+    justify-content: left;
     width: auto;
 }
 
-.form-productPageUp{
+.form-searchBarItem select{
+    margin-left: 5pt;
+    margin-right: 10pt;
+    font-size: 16px;
+}
+
+.form-searchBar input{
+    width: auto;
+}
+
+.form-inputAndBtn{
+    display: flex;
+    flex: 1.6;
+    align-items: center;
+}
+
+.form-inputAndBtn input[type=search]{
+    width: 100%;
+    border-radius: 0px;
+}
+
+.form-inputAndBtn input[type=text]{
+    width: 100%;
+    height: 34px;
+    border-radius: 0px;
+}
+
+.form-inputAndBtn button{
+    margin-left: 0px;
+    border-radius: 0px;
+    border-style: none;
+}
+
+.form-productPage{
+    display: flex;
+    background-color: white;
+    margin-right: 8px;
+    margin-left: 8px;
+    margin-top: 5px;
+    margin-bottom: 0px;
+    justify-content: space-between;
+
+    border-radius: 8pt;
+    border-style: none;
+    width: auto;
+}
+
+.form-productPageLeft{
     display: block;
     justify-items: center;
-    background-color: red;
+    align-items: start;
+    width: 60%;
     margin-left: 5pt;
     margin-right: 5pt;
     margin-top: 5pt;
     margin-bottom: 5pt;
 }
 
-.form-productPageUp img{
+.form-productPageLeft img{
     display: block;
-    width: auto;
-    height: auto;
-    background-color: green;
+    object-fit: contain;
+    border-radius: 5pt;
+    border-color: gray;
+    border-width: 2pt;
+    border-style: solid;
+    width: 350px;
+    height: 350px;
 }
 
-.form-productPageDown{
+.form-productPageRight{
     display: block;
     justify-items: left;
-    background-color: blueviolet;
+    width: 100%;
+    overflow: auto;
+    overflow-wrap: anywhere;
+    
+    margin-left: 5pt;
+    margin-right: 5pt;
+    margin-top: 2pt;
+}
+
+.form-productPageRight h3{
+    display: block;
+    margin-bottom: 0px;
+    margin-top: 4px;
+}
+
+.form-productPageRight p{
+    display: block;
+    font-size: medium;
+    margin-left: 25px;
+    font-family: Arial, Helvetica, sans-serif;
+}
+
+.form-moveLeft{
+    margin-left: 15px;
+}
+
+.form-description{
+    margin-bottom: 2px;
+}
+
+.form-description td{
+    overflow-wrap: break-word;
+}
+
+.form-productPageMainHeading{
+    display: flex;
+    width: 100%;
+    justify-content: space-between;
+}
+
+.form-message{
+    display: block;
+    text-align: left;
     width: auto;
     overflow: auto;
     overflow-wrap: anywhere;
+    color: white;
     
     padding: 5pt;
     margin-left: 5pt;
@@ -566,15 +928,512 @@ table, th, td{
     margin-bottom: 5pt;
 }
 
-.form-productPageDown p{
-    display: block;
-    background-color: aliceblue;
+.form-leftMessage p{
+    font-size: larger;
+    background-color: gray;
+    justify-self: left;
 }
 
-.form-description{
-    background-color: greenyellow;
+.form-leftTimeStamp p{
+    font-size: small;
 }
 
-.form-description td{
-    overflow-wrap: anywhere;
+.form-rightMessage p{
+    font-size: larger;
+    background-color: green;
+    justify-self: right;
+}
+
+.form-rightTimeStamp p{
+    font-size: small;
+}
+
+@media only screen and (max-width: 600px){
+    header{
+        font-size: small;
+    }
+
+    .form-mainHeading{
+        font-size: small;
+    }
+
+    .form-mainHeading button{
+        font-size: small;
+    }
+
+    .form-mainHeading a{
+        font-size: smaller;
+    }
+
+    .form-inputDetails{
+        font-size: small;
+    }
+
+    .form-inputDetails input{
+        font-size: smaller;
+        padding: 2px;
+    }
+
+    .form-longInputDetails{
+        font-size: small;
+    }
+
+    .form-longInputDetails input{
+        font-size: smaller;
+        padding: 2px;
+    }
+
+    .form-settingOptions input{
+        margin-right: 0pt;
+        width: 100%;
+    }
+
+    .form-settingOptionsItem button{
+        font-size: smaller;
+    }
+
+    .form-accountCenter{
+        display: flex;
+        height: fit-content;
+        gap: 5pt;
+        margin-top: 10pt;
+        margin-left: 10pt;
+        margin-right: 10pt;
+        margin-bottom: 10pt;
+    }
+
+    .form-accountCenterOptions{
+        font-size: x-small;
+    }
+
+    .form-settingOptions{
+        font-size: xx-small;
+    }
+
+    .form-listingDetails textarea{
+        font-size: small;
+    }
+
+    .form-accountDetails h1{
+        font-size: medium;
+    }
+
+    .form-accountDetails h3{
+        font-size: small;
+    }
+
+    .form-accountDetails p{
+        font-size: small;
+    }
+
+    .button{
+        font-size: medium;
+    }
+
+    table, td, th{
+        font-size: xx-small;
+    }
+
+    .form-databaseBlock{
+        width: 250px;
+    }
+
+    .msg{
+        font-size: smaller;
+    }
+
+    .msg button{
+        font-size: smaller;
+    }
+
+    .form-deliveryForms button{
+        font-size: x-small;
+    }
+
+    .form-deliveryForms h2{
+        font-size: small;
+    }
+
+    .form-deliveryForms h3{
+        font-size: x-small;
+    }
+
+    .form-deliveryFormsAddress{
+        font-size: x-small;
+    }
+
+    .form-deliveryFormsAddress input{
+        padding: 0px;
+    }
+
+    .form-deliveryFormsAddress input[type='text']{
+        width: 150px;
+        font-size: xx-small;
+        height: 25px;
+    }
+
+    .form-quantityBtn{
+        font-size: xx-small;
+    }
+
+    .form-listingList input{
+        width : 40px;
+    }
+
+    .form-listingList img{
+        width: 75px;
+        height: 75px;
+    }
+
+    .form-listingList button{
+        font-size: x-small;
+    }
+
+    .form-listingList input{
+        font-size: x-small;
+    }
+
+    .form-checkout{
+        font-size: x-small;
+    }
+
+    .form-checkout h2{
+        font-size: x-small;
+    }
+
+    .form-checkout h3{
+        font-size: x-small;
+    }
+
+    .form-checkout label{
+        font-size: xx-small;
+    }
+
+    .form-checkout input{
+        font-size: xx-small;
+    }
+
+    .form-checkout button{
+        font-size: x-small;
+    }
+
+    .form-productPage{
+        font-size: x-small;
+    }
+
+    .form-productPageLeft img{
+        width: 120px;
+        height: 120px;
+    }
+
+    .form-productPageRight p{
+        font-size: small;
+    }
+
+    .form-searchBar{
+        font-size: x-small;
+    }
+
+    .form-searchBarItem{
+        display: block;
+        flex: 0.8;
+    }
+
+    .form-searchBarItem select{
+        margin-bottom: 3pt;
+        margin-top: 3pt;
+        width: 100px;
+        font-size: small;
+    }
+
+    .form-inputAndBtn input{
+        font-size: xx-small;
+    }
+
+    .form-productsGridContainer{
+        grid-template-columns: repeat(auto-fit, minmax(90pt, 1fr));
+    }
+
+    .form-productsGridItem{
+        width: 90pt;
+        font-size: x-small;
+    }
+
+    .form-productsGridItem h2{
+        font-size: small;
+    }
+
+    .form-productsGridItem h3{
+        font-size: small;
+    }
+
+    .form-productsGridItem h4{
+        font-size: x-small;
+    }
+
+    .form-productsGridItem button{
+        font-size: small;
+    }
+
+    .form-productsGridItem img{
+        width: 50px;
+        height: 50px;
+    }
+
+    .form-leftMessage p{
+        font-size: medium;
+        background-color: gray;
+        justify-self: left;
+    }
+
+    .form-leftTimeStamp p{
+        font-size: xx-small;
+    }
+
+    .form-rightMessage p{
+        font-size: medium;
+        background-color: green;
+        justify-self: right;
+    }
+
+    .form-rightTimeStamp p{
+        font-size: xx-small;
+    }
+}
+
+@media only screen and (min-width: 600px) and (max-width: 900px){
+    header{
+        font-size: medium;
+    }
+
+    .form-mainHeading{
+        font-size: medium;
+    }
+
+    .form-mainHeading button{
+        font-size: medium;
+    }
+
+    .form-mainHeading a{
+        font-size: small;
+    }
+
+    .form-inputDetails{
+        font-size: medium;
+    }
+
+    .form-inputDetails input{
+        font-size: small;
+        padding: 2px;
+    }
+
+    .form-longInputDetails{
+        font-size: medium;
+    }
+
+    .form-longInputDetails input{
+        font-size: small;
+        padding: 2px;
+    }
+
+    .form-settingOptions input{
+        margin-right: 0pt;
+        width: 100%;
+    }
+
+    .form-settingOptionsItem button{
+        font-size: small;
+    }
+
+    .form-listingDetails textarea{
+        font-size: medium;
+    }
+
+    .msg{
+        font-size: medium;
+    }
+
+    .msg button{
+        font-size: medium;
+    }
+
+    table, td, th{
+        font-size: small;
+    }
+
+    .form-databaseBlock{
+        width: 650px;
+    }
+
+    .form-deliveryForms button{
+        font-size: smaller;
+    }
+
+    .form-deliveryForms h2{
+        font-size: medium;
+    }
+
+    .form-deliveryForms h3{
+        font-size: smaller;
+    }
+
+    .form-deliveryFormsAddress{
+        font-size: smaller;
+    }
+
+    .form-deliveryFormsAddress input{
+        padding: 4px;
+    }
+
+    .form-deliveryFormsAddress input[type='text']{
+        width: 220px;
+        font-size: x-small;
+        height: 25px;
+    }
+
+    .form-quantityBtn{
+        font-size: x-small;
+    }
+
+    .form-listingList input{
+        width : 30px;
+    }
+
+    .form-listingList img{
+        width: 130px;
+        height: 130px;
+    }
+
+    .form-listingList button{
+        font-size: smaller;
+    }
+
+    .form-listingList input{
+        font-size: smaller;
+    }
+
+    .form-checkout{
+        font-size: smaller;
+    }
+
+    .form-checkout h3{
+        font-size: smaller;
+    }
+
+    .form-checkout label{
+        font-size: x-small;
+    }
+
+    .form-checkout input{
+        font-size: x-small;
+    }
+
+    .form-checkout button{
+        font-size: smaller;
+    }
+
+    .form-accountDetails h1{
+        font-size: large;
+    }
+
+    .form-accountDetails h3{
+        font-size: medium;
+    }
+
+    .form-accountDetails p{
+        font-size: medium;
+    }
+
+    .button{
+        font-size: large;
+    }
+
+    .form-productPage{
+        font-size: small;
+    }
+
+    .form-productPageLeft img{
+        width: 250px;
+        height: 250px;
+    }
+
+    .form-productPageRight p{
+        font-size: medium;
+    }
+
+    .form-searchBar{
+        font-size: small;
+    }
+
+    .form-searchBarItem{
+        display: block;
+        flex: 1.4;
+    }
+
+    .form-searchBarItem select{
+        margin-bottom: 3pt;
+        margin-top: 3pt;
+        width: 100px;
+        font-size: medium;
+    }
+
+    .form-inputAndBtn input{
+        font-size: small;
+    }
+
+    .form-productsGridContainer{
+        grid-template-columns: repeat(auto-fit, minmax(120pt, 1fr));
+    }
+
+    .form-productsGridItem{
+        width: 120pt;
+        font-size: small;
+    }
+
+    .form-productsGridItem h2{
+        font-size: medium;
+    }
+
+    .form-productsGridItem h3{
+        font-size: medium;
+    }
+
+    .form-productsGridItem h4{
+        font-size: small;
+    }
+
+    .form-productsGridItem button{
+        font-size: medium;
+    }
+
+    .form-productsGridItem img{
+        width: 75px;
+        height: 75px;
+    }
+
+    .form-leftMessage p{
+        font-size: large;
+        background-color: gray;
+        justify-self: left;
+    }
+
+    .form-leftTimeStamp p{
+        font-size: x-small;
+    }
+
+    .form-rightMessage p{
+        font-size: large;
+        background-color: green;
+        justify-self: right;
+    }
+
+    .form-rightTimeStamp p{
+        font-size: x-small;
+    }
+}
+
+@media only screen and (min-width: 768px) and (max-width: 992px){
+    .form-databaseBlock{
+        width: 400px;
+    }
 }

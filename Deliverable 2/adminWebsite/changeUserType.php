@@ -1,7 +1,4 @@
 <?php
-echo "<link rel='stylesheet' href='../style.css'>";
-echo "<div class='form-accountDetails'>";
-
 if ($_SERVER["REQUEST_METHOD"] == "POST") {
     $connection = new mysqli("localhost", "root", "", "c2cMarketplacedb");
     
@@ -9,79 +6,79 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
         die("Connection has failed:" . $connection->connect_error);
     }
     else {
-        $userType = $_POST["userType"];
-        $userID = $_POST["formBtn"];
-        $otherUserType = null;
+        mysqli_autocommit($connection, false);
+        mysqli_begin_transaction($connection);
 
-        if ($userType == "buyer"){
-            $otherUserType = "vendor";
-        }
-        else{
-            $otherUserType = "buyer";
-        }
+        try{
+            $userType = $_POST["userType"];
+            $userID = $_POST["formBtn"];
+            $otherUserType = null;
 
-        $user = "SELECT * FROM $userType WHERE ". $userType ."ID = '$userID'";
-        $userDetails = mysqli_fetch_array(mysqli_query($connection, $user));
-        $deleteUser = "Delete FROM $userType WHERE ". $userType ."ID = '$userID'";
-
-        $insert = null;
-        if ($otherUserType == "buyer"){
-            $insert = $connection -> prepare("INSERT INTO buyer (firstName, lastName, username, phoneNum, email, address, password, buyerRating, eWalletAmount, notify) VALUES (?,?,?,?,?,?,?,?,?,?)");
-        }
-        else{
-            $insert = $connection -> prepare("INSERT INTO vendor (firstName, lastName, username, phoneNum, email, address, password, buyerRating, eWalletAmount, vendorRating, notify) VALUES (?,?,?,?,?,?,?,?,?,0.00,?)");
-        }
-        $insert -> bind_param("sssssssddb", $userDetails["firstName"], $userDetails["lastName"], $userDetails["username"], $userDetails["phoneNum"], $userDetails["email"], $userDetails["address"], $userDetails["password"], $userDetails["buyerRating"], $userDetails["eWalletAmount"], $userDetails["notify"]);
-
-        if ($insert -> execute()){
-            $newUser = "SELECT * FROM $otherUserType WHERE username = '". $userDetails["username"] ."'";
-            $newUserDetails = mysqli_fetch_array(mysqli_query($connection, $newUser));
-            $update = "UPDATE cart SET userID = '". $newUserDetails[$otherUserType. "ID"] ."' WHERE userID = '". $userDetails[$userType ."ID"] ."'";
-            if ($connection -> query($update) === true){
-                mysqli_query($connection, $deleteUser);
-
-                if ($userType == 'vendor'){
-                    $listing = "SELECT * FROM listing WHERE vendorID = '". $userDetails["vendorID"] ."'";
-                    if ($listingDetails = mysqli_query($connection, $listing)){
-                        if(mysqli_num_rows($listingDetails) > 0){
-                            while($recordDetails = mysqli_fetch_array($listingDetails)){
-                                unlink(substr($recordDetails["image"], 3));
-                                $deleteListings = "Delete FROM listing WHERE listingID = '". $recordDetails["listingID"] ."'";
-                                mysqli_query($connection, $deleteListings);
-                                $deleteCartListings = "Delete FROM cartItem WHERE listingID = '". $recordDetails["listingID"] ."'";
-                                mysqli_query($connection, $deleteCartListings);
-                            }
-                        }
-                    }
-                }
-                $_SESSION["message"] = "Account transitioned successfully";
-                $success = true;
+            if ($userType == "buyer"){
+                $otherUserType = "vendor";
             }
             else{
-                echo "<h1>Cart error</h1>";
-                echo "<h3>Cart couldn't be updated due to the following errors:</h3>";
-                echo "<div class='form-errorBoard error'>";
-                    echo "<h4>*". $connection -> error ."</h4>";
-                echo "</div>";
-                echo "<a href='buyerDatabase.php' class='form-returnLink'>Return to user database</a>";
+                $otherUserType = "buyer";
+            }
+
+            $userDetails = mysqli_fetch_array(mysqli_query($connection, "SELECT * FROM $userType WHERE ". $userType ."ID = '$userID'"));
+            if ($otherUserType == "buyer"){
+                mysqli_query($connection, "INSERT INTO buyer (firstName, lastName, username, phoneNum, email, address, password, buyerRating, eWalletAmount, notify) VALUES ('". $userDetails["firstName"] ."', '". $userDetails["lastName"] ."', '". $userDetails["username"] ."', '". $userDetails["phoneNum"] ."', '". $userDetails["email"] ."', '". $userDetails["address"] ."', '". $userDetails["password"] ."', '". $userDetails["buyerRating"] ."', '". $userDetails["eWalletAmount"] ."', '". $userDetails["notify"] ."')");
+            }
+            else{
+                mysqli_query($connection, "INSERT INTO vendor (firstName, lastName, username, phoneNum, email, address, password, buyerRating, eWalletAmount, vendorRating, notify) VALUES ('". $userDetails["firstName"] ."', '". $userDetails["lastName"] ."', '". $userDetails["username"] ."', '". $userDetails["phoneNum"] ."', '". $userDetails["email"] ."', '". $userDetails["address"] ."', '". $userDetails["password"] ."', '". $userDetails["buyerRating"] ."', '". $userDetails["eWalletAmount"] ."', 0, '". $userDetails["notify"] ."')");
+            }
+
+            $newUserDetails = mysqli_fetch_array(mysqli_query($connection, "SELECT * FROM $otherUserType WHERE username = '". $userDetails["username"] ."'"));
+            mysqli_query($connection, "Delete FROM $userType WHERE ". $userType ."ID = '$userID'");
+
+            $image = null;
+            if ($userType == 'vendor'){
+                $deliveries = mysqli_fetch_array(mysqli_query($connection, "SELECT * FROM delivery WHERE vendorID = '". $userDetails["vendorID"] ."'"));
+                mysqli_query($connection, "DELETE FROM delivery WHERE deliveryID = '". $deliveries["deliveryID"] ."'");
+                mysqli_query($connection, "DELETE FROM deliveryMessage WHERE deliveryID = '". $deliveries["deliveryID"] ."'");
+
+                if ($listingDetails = mysqli_query($connection, "SELECT * FROM listing WHERE vendorID = '". $userDetails["vendorID"] ."'")){
+                    if(mysqli_num_rows($listingDetails) > 0){
+                        while($recordDetails = mysqli_fetch_array($listingDetails)){
+                            mysqli_query($connection, "Delete FROM listing WHERE listingID = '". $recordDetails["listingID"] ."'");
+                            
+                            $cartItems = mysqli_query($connection, "SELECT * FROM cartItem WHERE listingID = '". $recordDetails["listingID"] ."'");
+                            if (mysqli_num_rows($cartItems) > 0){
+                                while ($cartItem = mysqli_fetch_array($cartItems)){
+                                    mysqli_query($connection, "Delete FROM cartItem WHERE cartItemID = '". $cartItem["cartItemID"] ."'");
+                                }
+                            }
+                            $image = substr($recordDetails["image"], 3);
+                        }
+                    }
+                } 
+            }
+            else{
+                mysqli_query($connection, "Update delivery SET userID = '". $newUserDetails["vendorID"] ."' WHERE userID = '". $userDetails["buyerID"] ."' AND userType = 'buyer'");
+                mysqli_query($connection, "Update delivery SET userType = 'vendor' WHERE userID = '". $newUserDetails["vendorID"] ."' AND userType = 'buyer'");
+                mysqli_query($connection, "Update userRatingHistory SET userID = '". $newUserDetails["vendorID"] ."' WHERE userID = '". $userDetails["buyerID"] ."'");
+                mysqli_query($connection, "Update userRatingHistory SET userType = 'vendor' WHERE userID = '". $newUserDetails["vendorID"] ."'");
+            }
+
+            $_SESSION["message"] = "Account transitioned successfully";
+            mysqli_commit($connection);
+            if ($image != null){
+                unlink($image);
             }
         }
-        else{
-            echo "<h1>User transition error</h1>";
-            echo "<h3>Account couldn't be transitioned due to the following errors:</h3>";
-            echo "<div class='form-errorBoard error'>";
-                echo "<h4>*". $insert -> error ."</h4>";
-            echo "</div>";
-            echo "<a href='buyerDatabase.php' class='form-returnLink'>Return to user database</a>";
+        catch(Exception $error){
+            $_SESSION["message"] = "Error: ". $error->getMessage();
+            mysqli_rollback($connection);
         }   
-        $insert -> close();         
     }
-    $connection -> close();
-
-    echo "</div>";
+    if ($connection != null){
+        $connection->close();
+    }
+}
+else{
+    $_SESSION["message"] = "Error: POST error occured";
 }
 
-if ($success == true){
-    header('Location:'. $userType .'Database.php');
-}
+header('Location:'. $userType .'Database.php');
 ?>

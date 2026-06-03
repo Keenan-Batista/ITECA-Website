@@ -18,7 +18,7 @@ if (isset($_SESSION["searchStatement"]) && !empty($_SESSION["searchStatement"]))
 if (isset($_SESSION["message"]) && !empty($_SESSION["message"])){
     echo "<div id='message' name='message' class='msg'>";
         echo "<p>". $_SESSION["message"] ."</p>";
-        echo "<button onclick='closeMessage()'>&times</button>";
+        echo "<button onclick='closeMessage()'>X</button>";
     echo "</div>";
     unset($_SESSION["message"]);
     echo "<script src='../script.js'></script>";
@@ -26,86 +26,82 @@ if (isset($_SESSION["message"]) && !empty($_SESSION["message"])){
 
 echo "<body>";
     echo "<div class='form-accountCenter'>";
-        echo "<div class='vr'>";
-            echo "<div class='form-accountCenterOptions'>";
+        echo "<div class='form-accountCenterOptions'>";
+            echo "<h1 >Admin center</h1>";
+            echo "<div class='form-accountCenterOptionsItem'>";
                 echo "<a href='adminDatabase.php'>Admin database</a>";
             echo "</div>";
-            echo "<div class='form-accountCenterOptions'>";
-                echo "<a href='buyerDatabase.php'>User database</a>";
+            echo "<div class='form-accountCenterOptionsItem'>";
+                echo "<a href='buyerDatabase.php'>Buyer database</a>";
             echo "</div>";
-            echo "<div class='form-accountCenterOptions'>";
+            echo "<div class='form-accountCenterOptionsItem'>";
                 echo "<a href='vendorDatabase.php'>Vendor database</a>";
             echo "</div>";
-            echo "<div class='form-accountCenterOptions form-accCenterOptionPicked'>";
+            echo "<div class='form-accountCenterOptionsItem form-accCenterOptionPicked'>";
                 echo "<a href='listingDatabase.php'>Listing database</a>";
             echo "</div>";
         echo "</div>";
 
-        $connection = new mysqli("localhost", "root", "", "c2cMarketplacedb");
+        echo "<div class='form-settingOptions'>";
+            echo "<div class='form-settingOptionsSideItems'>";
+                echo "<h2>Welcome ". $_SESSION["username"] ."</h2>";
+                echo "<div class='form-inputDetails'>";
+                    echo "<form action='../accountLogOut.php' method='POST'>";
+                        echo "<button>Log out</button>";
+                    echo "</form>";
+                echo "</div>";
+            echo "</div>";
 
-        if ($connection->connect_error) {
-            die("Connection has failed:" . $connection->connect_error);
-        } else {
-            echo "<div class='form-table'>";
-                echo "<div class='form-settingOptionsItem'>";
-                    echo "<h2>Welcome ". $_SESSION["username"] ."</h2>";
-                    if ($_SESSION["userID"] == 1){
-                        echo "<a href='adminCreation.html'><button>Create a new user account</button></a>";
-                    }
+            mysqli_report(MYSQLI_REPORT_ERROR | MYSQLI_REPORT_STRICT);
+            $connection = null;
 
-                    echo "<div class='form-settingOptionsItem'>";
-                        echo "<div class='form-inputDetails'>";
-                            echo "<form action='../accountLogOut.php' method='POST'>";
-                                echo "<button>Log out</button>";
-                            echo "</form>";
+            try{
+                $connection = new mysqli("localhost", "root", "", "c2cMarketplacedb");
+                echo "<div class='form-centeredBar'>";
+                    echo "<form action='../searchDatabase.php' method='POST'>";
+                        echo "<div class='form-searchBar'>";
+                            echo "<div class='form-searchBarItem'>";
+                                echo "<input type='hidden' id='isAdmin' name='isAdmin' value='true'>";
+                                echo "<select id='infoPriority' name='infoPriority'>";
+                                    echo "<option value='listingID'>Search by Listing ID</option>";
+                                    echo "<option value='title'>Search by Title</option>";
+                                    echo "<option value='price'>Search by Price</option>";
+                                    echo "<option value='inStock'>Search by Stock</option>";
+                                    echo "<option value='category'>Search by Category</option>";
+                                    echo "<option value='vendorID'>Search by Vendor ID</option>";
+                                    echo "<option value='username'>Search by username</option>";
+                                echo "</select>";
+
+                                echo "<select id='orderItem' name='orderItem'>";
+                                    echo "<option value='listingID'>Order by Listing ID</option>";
+                                    echo "<option value='title'>Order by Title</option>";
+                                    echo "<option value='price'>Order by Price</option>";
+                                    echo "<option value='inStock'>Order by Stock</option>";
+                                    echo "<option value='category'>Order by Category</option>";
+                                    echo "<option value='vendorID'>Order by Vendor ID</option>";
+                                    echo "<option value='username'>Order by username</option>";
+                                echo "</select>";
+
+                                echo "<select id='adPriority' name='adPriority'>";
+                                    echo "<option value='ASC'>Order in Ascending</option>";
+                                    echo "<option value='DESC'>Order in Descending</option>";
+                                    echo "<option value='None'>None</option>";
+                                echo "</select>";
+                            echo "</div>";
+
+                            echo "<div class='form-inputAndBtn'>";
+                                echo "<input type='search' id='searchBar' name='searchBar'>";
+                                echo "<button type='submit' name='tableBtn' id='tableBtn' value='listing'>&rarr;</button>";
+                            echo "</div>";
                         echo "</div>";
-                    echo "</div>";
+                    echo "</form>";
                 echo "</div>";
 
-                echo "<form action='../searchDatabase.php' method='POST'>";
-                    echo "<div class='form-searchBar'>";
-                        echo "<div class='form-searchBarItem'>";
-                            echo "<input type='hidden' id='isAdmin' name='isAdmin' value='true'>";
-                            echo "<label for='infoPriority'>Search by: </label>";
-                            echo "<select id='infoPriority' name='infoPriority'>";
-                                echo "<option value='listingID'>Listing ID</option>";
-                                echo "<option value='title'>Title</option>";
-                                echo "<option value='price'>Price</option>";
-                                echo "<option value='inStock'>Stock</option>";
-                                echo "<option value='category'>Category</option>";
-                                echo "<option value='vendorID'>Vendor ID</option>";
-                                echo "<option value='username'>Vendor username</option>";
-                            echo "</select>";
-
-                            echo "<label for='orderItem'>Order by: </label>";
-                            echo "<select id='orderItem' name='orderItem'>";
-                                echo "<option value='listingID'>Listing ID</option>";
-                                echo "<option value='title'>Title</option>";
-                                echo "<option value='price'>Price</option>";
-                                echo "<option value='inStock'>Stock</option>";
-                                echo "<option value='category'>Category</option>";
-                                echo "<option value='vendorID'>Vendor ID</option>";
-                                echo "<option value='username'>Vendor username</option>";
-                            echo "</select>";
-
-                            echo "<label for='adPriority'>Asc/Desc: </label>";
-                            echo "<select id='adPriority' name='adPriority'>";
-                                echo "<option value='None'>None</option>";
-                                echo "<option value='ASC'>Ascending</option>";
-                                echo "<option value='DESC'>Descending</option>";
-                            echo "</select>";
-                        echo "</div>";
-
-                        echo "<input type='search' id='searchBar' name='searchBar'>";
-                        echo "<button type='submit' name='tableBtn' id='tableBtn' value='listing'>Search for listing</button>";
-                    echo "</div>";
-                echo "</form>";
-
-                echo "<div class='form-settingOptionsItem form-description'>";
-                    if ($listings = mysqli_query($connection, $sqlStatement)){
+                echo "<div class='form-databaseBlock form-description'>";
+                    if ($listings = mysqli_execute_query($connection, $sqlStatement)){
                         if (mysqli_num_rows($listings) > 0){
                             echo "<table>";
-                                echo "<tr>";
+                                echo "<tr class='form-tableHead'>";
                                     echo "<th>Listing ID</th>";
                                     echo "<th>Title</th>";
                                     echo "<th>Price</th>";
@@ -119,8 +115,7 @@ echo "<body>";
 
                                 
                                 while($listingDetails = mysqli_fetch_array($listings)){
-                                    $vendor = "SELECT * FROM vendor WHERE vendorID ='". $listingDetails["vendorID"] ."'";
-                                    $vendorDetails = mysqli_fetch_array(mysqli_query($connection, $vendor));
+                                    $vendorDetails = mysqli_fetch_array(mysqli_execute_query($connection, "SELECT * FROM vendor WHERE vendorID=?", [$listingDetails["vendorID"]]));
                                     echo "<tr>";
                                         echo "<td>". $listingDetails["listingID"] ."</td>";
                                         echo "<td>". $listingDetails["title"] ."</td>";
@@ -141,7 +136,14 @@ echo "<body>";
                         }
                     }
                 echo "</div>";
-            echo "</div>";
+            }
+            catch(Exception $error){
+                echo "<h2>An error occured</h2>";
+            }
+        echo "</div>";
+
+        if ($connection != null){
+            $connection->close();
         }
     echo "</div>";
 echo "</body>";

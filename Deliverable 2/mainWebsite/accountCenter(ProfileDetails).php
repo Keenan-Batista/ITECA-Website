@@ -3,7 +3,13 @@ session_start();
 if (!isset($_SESSION["userID"]) && empty($_SESSION["userID"])){
     header('Location:mainPage.php');
 }
+
 $username = $_SESSION["username"];
+$firstName = $_SESSION["firstName"];
+$lastName = $_SESSION["lastName"];
+$phoneNum = $_SESSION["phoneNum"];
+$email = $_SESSION["email"];
+$address = $_SESSION["address"];
 
 echo "<html lang='en'>";
 echo "<head>";
@@ -16,7 +22,7 @@ echo "</head>";
 if (isset($_SESSION["message"]) && !empty($_SESSION["message"])){
     echo "<div id='message' name='message' class='msg'>";
         echo "<p>". $_SESSION["message"] ."</p>";
-        echo "<button onclick='closeMessage()'>&times</button>";
+        echo "<button onclick='closeMessage()'>X</button>";
     echo "</div>";
     unset($_SESSION["message"]);
     echo "<script src='../script.js'></script>";
@@ -32,60 +38,92 @@ echo "<header>";
 echo "</header>";
 
 echo "<body>";
-    echo "<div class='form-accountDetails'>";
-        echo "<h1>Account center</h1>";
-        echo "<hr>";
-        echo "<div class='form-accountCenter'>";
-            echo "<div class='vr'>";
-                echo "<div class='form-accountCenterOptions form-accCenterOptionPicked'>";
-                    echo "<a href='accountCenter(ProfileDetails).php'>Profile details</a>";
-                echo "</div>";
-                echo "<div class='form-accountCenterOptions'>";
-                    echo "<a href='accountCenter(PersonalDetails).php'>Personal details</a>";
-                echo "</div>";
-                echo "<div class='form-accountCenterOptions'>";
-                    echo "<a href='accountCenter(PassAndSec).php'>Password and security</a>";
-                echo "</div>";
+    echo "<div class='form-accountCenter'>";
+        echo "<div class='form-accountCenterOptions'>";
+            echo "<h1 >Account Center</h1>";
+            echo "<div class='form-accountCenterOptionsItem form-accCenterOptionPicked'>";
+                echo "<a href='accountCenter(ProfileDetails).php'>Profile details</a>";
+            echo "</div>";
+            echo "<div class='form-accountCenterOptionsItem'>";
+                echo "<a href='accountCenter(PassAndSec).php'>Password and security</a>";
+            echo "</div>";
+            echo "<div class='form-accountCenterOptionsItem'>";
+                echo "<a href='accountCenter(UserRatings).php'>User ratings</a>";
             echo "</div>";
 
-            echo "<div class='form-settingOptions'>";
-                echo "<div class='form-settingOptionsItem'>";
-                    echo "<div class='form-inputDetails'>";
-                        echo "<label for='profilePic'>Profile pic: </label><br>";
-                        echo "<img src='any-thoughts-about-sam-v0-2qjsw8jwkm6f1.webp' alt='pic.png'>";
-                    echo "</div>";
-
-                    echo "<div class='form-inputDetails'>";
-                        echo "<label for='username'>Current username:</label><br>";
-                        echo "<input type='text' name='username' id='username' value='$username' readonly>";
-                    echo "</div>";
+            if ($_SESSION["userType"] == "vendor"){
+                echo "<div class='form-accountCenterOptionsItem'>";
+                    echo "<a href='accountCenter(Deliveries).php'>Ongoing deliveries</a>";
                 echo "</div>";
-
-                if ($_SESSION["userType"] == "buyer"){
-                    echo "<div class='form-settingOptionsItem'>";
-                        echo "<div class='form-inputDetails'>";
-                            echo "<form action='vendorRegistration.php' method='POST'>";
-                                echo "<button>Become a vendor</button>";
-                            echo "</form>";
-                        echo "</div>";
-                    echo "</div>";
-                }
-            echo "</div>";
+            }
         echo "</div>";
 
-        $connection = new mysqli("localhost", "root", "", "c2cMarketplacedb");
+        echo "<div class='form-settingOptions'>";
+            echo "<div class='form-settingOptionsSideItems'>";
+                echo "<div class='form-inputDetails'>";
+                    echo "<label for='username'>Current username:</label><br>";
+                    echo "<input type='text' name='username' id='username' value='$username' readonly>";
+                echo "</div>";
 
-        if ($connection->connect_error) {
-            die("Connection has failed:" . $connection->connect_error);
-        } else {
-            $listing = "SELECT * FROM listing WHERE vendorID = '". $_SESSION["userID"] ."'";
-            if ($listingItems = mysqli_query($connection, $listing)){
+                echo "<div class='form-inputDetails'>";
+                    echo "<form action='../accountLogOut.php' method='POST'>";
+                        echo "<button>Log out</button>";
+                    echo "</form>";
+                echo "</div>";
+            echo "</div>";
+
+            echo "<div class='form-settingOptionsItem'>";
+                echo "<div class='form-inputDetails'>";
+                    echo "<label for='fName'>First name: </label><br>";
+                    echo "<input type='text' name='fName' id='fName' value='$firstName' readonly>";
+                echo "</div>";
+                echo "<div class='form-inputDetails'>";
+                    echo "<label for='lName'>Last name: </label><br>";
+                    echo "<input type='text' name='lName' id='lName' value='$lastName' readonly>";
+                echo "</div>";
+            echo "</div>";
+
+            echo "<div class='form-settingOptionsItem'>";
+                echo "<div class='form-inputDetails'>";
+                    echo "<label for='phoneNum'>Phone number: </label><br>";
+                    echo "<input type='tel' name='phoneNum' id='phoneNum' value='$phoneNum' readonly>";
+                echo "</div>";
+
+                echo "<div class='form-inputDetails'>";
+                    echo "<label for='email'>Email: </label><br>";
+                    echo "<input type='email' name='email' id='email' value='$email' readonly>";
+                echo "</div>";
+            echo "</div>";
+
+            echo "<div class='form-settingOptionsItem'>";
+                echo "<div class='form-longInputDetails'>";
+                    echo "<label for='address'>Address: </label><br>";
+                    echo "<input type='text' name='address' id='address' value='$address' readonly>";
+                echo "</div>";
+            echo "</div>";
+
+            if ($_SESSION["userType"] == "buyer"){
+                echo "<div class='form-settingOptionsItem'>";
+                    echo "<div class='form-inputDetails'>";
+                        echo "<form action='vendorRegistration.php' method='POST'>";
+                            echo "<button>Become a vendor</button>";
+                        echo "</form>";
+                    echo "</div>";
+                echo "</div>";
+            }
+            mysqli_report(MYSQLI_REPORT_ERROR | MYSQLI_REPORT_STRICT);
+            $connection = null;
+
+            try{
+                $connection = new mysqli("localhost", "root", "", "c2cMarketplacedb");
+                $listingItems = mysqli_execute_query($connection, "SELECT * FROM listing WHERE vendorID = ?", [$_SESSION["userID"]]);
+
                 if(mysqli_num_rows($listingItems) > 0){
                     echo "<h1>Current listings</h1>";
                     while($recordDetails = mysqli_fetch_array($listingItems)){
-                        echo "<div class='form-cart'>";
+                        echo "<div class='form-listingList'>";
                             echo "<div class='form-cartLeftItem'>";
-                                echo "<h3>". $recordDetails["title"] ."</h3>";
+                                echo "<h2>". $recordDetails["title"] ."</h2>";
                                 echo "<img src='". $recordDetails["image"] ."' alt='Product.png'>";
                             echo "</div>";
 
@@ -105,15 +143,13 @@ echo "<body>";
                     }
                 }
             }
-        }
-        $connection->close();
+            catch(Exception $error){
+                echo "<h2>An error occured</h2>";
+            }
 
-        echo "<div class='form-settingOptionsItem'>";
-            echo "<div class='form-inputDetails'>";
-                echo "<form action='../accountLogOut.php' method='POST'>";
-                    echo "<button>Log out</button>";
-                echo "</form>";
-            echo "</div>";
+            if ($connection != null){
+                $connection->close();
+            }
         echo "</div>";
     echo "</div>";
 echo "</body>";

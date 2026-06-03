@@ -15,7 +15,7 @@ echo "</head>";
 if (isset($_SESSION["message"]) && !empty($_SESSION["message"])){
     echo "<div id='message' name='message' class='msg'>";
         echo "<p>". $_SESSION["message"] ."</p>";
-        echo "<button onclick='closeMessage()'>&times</button>";
+        echo "<button onclick='closeMessage()'>X</button>";
     echo "</div>";
     unset($_SESSION["message"]);
     echo "<script src='../script.js'></script>";
@@ -31,44 +31,40 @@ echo "<header>";
 echo "</header>";
 
 echo "<body>";
-    echo "<div class='form-accountDetails'>";
-        echo "<h1>Account center</h1>";
-        echo "<hr>";
-        echo "<div class='form-accountCenter'>";
-            echo "<div class='vr'>";
-                echo "<div class='form-accountCenterOptions'>";
-                    echo "<a href='accountCenter(ProfileDetails).php'>Profile details</a>";
-                echo "</div>";
-                echo "<div class='form-accountCenterOptions'>";
-                    echo "<a href='accountCenter(PersonalDetails).php'>Personal details</a>";
-                echo "</div>";
-                echo "<div class='form-accountCenterOptions form-accCenterOptionPicked'>";
-                    echo "<a href='accountCenter(PassAndSec).php'>Password and security</a>";
-                echo "</div>";
+    echo "<div class='form-accountCenter'>";
+        echo "<div class='vr form-accountCenterOptions'>";
+            echo "<h1 >Account Center</h1>";
+            echo "<div class='form-accountCenterOptionsItem'>";
+                echo "<a href='accountCenter(ProfileDetails).php'>Profile details</a>";
+            echo "</div>";
+            echo "<div class='form-accountCenterOptionsItem form-accCenterOptionPicked'>";
+                echo "<a href='accountCenter(PassAndSec).php'>Password and security</a>";
+            echo "</div>";
+            echo "<div class='form-accountCenterOptionsItem'>";
+                echo "<a href='accountCenter(UserRatings).php'>User ratings</a>";
             echo "</div>";
 
-            echo "<div class='form-settingOptions'>";
-                echo "<div class='form-settingOptionsItem'>";
-                    echo "<div class='form-inputDetails'>";
-                        echo "<label for='password'>Password: </label><br>";
-                        echo "<input type='password' name='password' id='password'>";
-                    echo "</div>";
+            if ($_SESSION["userType"] == "vendor"){
+                echo "<div class='form-accountCenterOptionsItem'>";
+                    echo "<a href='accountCenter(Deliveries).php'>Ongoing deliveries</a>";
                 echo "</div>";
+            }
+        echo "</div>";
 
-                echo "<div class='form-settingOptionsItem'>";
+        echo "<div class='form-settingOptions'>";
+            echo "<div class='form-settingOptionsSideItems'>";
+                echo "<div class='form-inputDetails'>";
                     echo "<form action='../changePasswordForm.php' method='POST'>";
                         echo "<input type='hidden' value='". $_SESSION["userType"] ."' name='userType' id='userType'>";
                         echo "<button type='submit' value='". $_SESSION["userID"] ."' id='formBtn' name='formBtn'>Change password</button>";
                     echo "</form>";
                 echo "</div>";
 
-                echo "<div class='form-settingOptionsItem'>";
-                    echo "<div class='form-inputDetails'>";
-                        echo "<form action='../deleteRecord.php' method='POST'>";
-                            echo "<input type='hidden' value='". $_SESSION["userType"] ."' name='recordType' id='recordType'>";
-                            echo "<button type='submit' value='". $_SESSION["userID"] ."' id='formBtn' name='formBtn'>Delete account</button>";
-                        echo "</form>";
-                    echo "</div>";
+                echo "<div class='form-inputDetails'>";
+                    echo "<form action='../deleteRecord.php' method='POST'>";
+                        echo "<input type='hidden' value='". $_SESSION["userType"] ."' name='recordType' id='recordType'>";
+                        echo "<button type='submit' value='". $_SESSION["userID"] ."' id='formBtn' name='formBtn'>Delete account</button>";
+                    echo "</form>";
                 echo "</div>";
             echo "</div>";
         echo "</div>";

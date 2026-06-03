@@ -1,60 +1,61 @@
 <?php
-$success = false;
+session_start();
 if ($_SERVER["REQUEST_METHOD"] == "POST") {
-    session_start();
     $cartItemID = $_POST["updateBtn"];
     $quantity = $_POST["quantity"];
-    $connection = new mysqli("localhost", "root", "", "c2cMarketplacedb");
+    $deliveryID = $_POST["deliveryID"];
+    $connectionActive = false;
+    mysqli_report(MYSQLI_REPORT_ERROR | MYSQLI_REPORT_STRICT);
+    $connection = null;
+    
+    try{
+        $connection = new mysqli("localhost", "root", "", "c2cMarketplacedb");
+        mysqli_autocommit($connection, false);
+        mysqli_begin_transaction($connection);
+        $connectionActive = true;
+        $cartItem = mysqli_fetch_array(mysqli_execute_query($connection, "SELECT * FROM cartItem WHERE cartItemID = ?", [$cartItemID]));
+        $listingDetails = mysqli_fetch_array(mysqli_execute_query($connection, "SELECT * FROM listing WHERE listingID = ?", [$cartItem["listingID"]]));
 
-    if ($connection->connect_error) {
-        die("Connection has failed:" . $connection->connect_error);
-    }
-    else {
         if ($quantity != null){
-            $cart = "SELECT listingID FROM cartItem WHERE cartItemID = '$cartItemID'";
-            $cartItem = mysqli_fetch_array(mysqli_query($connection, $cart));
-            $listing = "SELECT inStock FROM listing WHERE listingID = '". $cartItem["listingID"] ."'";
-            $listingItem = mysqli_fetch_array(mysqli_query($connection, $listing));
-            if ($quantity <= 0 || $quantity > $listingItem["inStock"]){
-                $errors = ["Invalid quantity"];
+            if ($quantity <= 0){
+                $_SESSION["message"] = "Error: Invalid quantity";
+            }
+            else if ($quantity > $listingDetails["inStock"]){
+                $_SESSION["message"] = "Error: Quantity exceeds listing's stock";
             }
         }
         else{
-            $errors = ["Quantity is required"];
+            $_SESSION["message"] = "Error: Quantity is required";
         }
 
-        if (empty($errors)) {   
-                $update = "Update cartItem SET quantity = $quantity WHERE cartItemID = '$cartItemID'";
-                if ($connection -> query($update) === true){
-                    $_SESSION["message"] = "Product's quantity has been updated";
-                    $success = true;
-                }
-                else{
-                    echo "<h1>Product quantity error</h1>";
-                    echo "<h3>Product's quantity couldn't be updated due to the following errors:</h3>";
-                    echo "<div class='form-errorBoard error'>";
-                        echo "<h4>*". $connection -> error ."</h4>";
-                    echo "</div>";
-                    echo "<a href='cart.php' class='form-returnLink'>Return to cart</a>";
-                }
-            } else {
-                echo "<h1>Product quantity error</h1>";
-                echo "<h3>Product's quantity couldn't be updated due to the following errors:</h3>";
-                echo "<div class='form-errorBoard error'>";
-                foreach ($errors as $error) {
-                    echo "<h4>*$error</h4>";
-                }
-                echo "</div>";
-                echo "<a href='cart.php' class='form-returnLink'>Return to cart</a>";
+        if (empty($errors)) {
+            mysqli_execute_query($connection, "Update cartItem SET quantity = $quantity WHERE cartItemID = ?", [$cartItemID]);
+
+            $totalCost = 0;
+            $deliveryCartItems = mysqli_execute_query($connection, "SELECT * FROM cartItem WHERE deliveryID = ?", [$deliveryID]);
+            while($deliveryCartItem = mysqli_fetch_array($deliveryCartItems)){
+                $listingPrice = mysqli_fetch_array(mysqli_execute_query($connection, "SELECT price FROM listing WHERE listingID = ?", [$deliveryCartItem["listingID"]]));
+                $totalCost += ($listingPrice["price"] * $deliveryCartItem["quantity"]);
             }
-        }
-        $connection -> close();
-} else {
-    echo "<h1>An error occurred</h1>";
-}
-echo "</div>";
+            mysqli_execute_query($connection, "UPDATE delivery SET totalCost = $totalCost WHERE deliveryID = ?", [$deliveryID]);
 
-if ($success == true){
-    header('Location:cart.php');
+            $_SESSION["message"] = "Product's quantity has been updated successfully";
+            mysqli_commit($connection);
+        }
+    }
+    catch(Exception $error){
+        $_SESSION["message"] = "Error: ". $error->getMessage();
+        if ($connectionActive == true){
+            mysqli_rollback($connection);
+        }
+    }
+
+    if ($connection != null){
+        $connection->close();
+    }
+} else {
+    $_SESSION["message"] = "Error: POST error occured";
 }
+
+header('Location:cart.php');
 ?>

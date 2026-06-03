@@ -2,14 +2,19 @@
 echo "<link rel='stylesheet' href='../style.css'>";
 echo "<div class='form-accountDetails'>";
 $success = false;
+$connectionActive = false;
+session_start();
 
 if ($_SERVER["REQUEST_METHOD"] == "POST") {
-    $connection = new mysqli("localhost", "root", "", "c2cMarketplacedb");
+    mysqli_report(MYSQLI_REPORT_ERROR | MYSQLI_REPORT_STRICT);
+    $connection = null;
 
-    if ($connection->connect_error) {
-        die("Connection has failed:" . $connection->connect_error);
-    }
-    else {
+    try {
+        $connection = new mysqli("localhost", "root", "", "c2cMarketplacedb");
+        mysqli_autocommit($connection, false);
+        mysqli_begin_transaction($connection);
+        $connectionActive = true;
+
         $firstName = $_POST["fName"];
         $lastName = $_POST["lName"];
         $username = $_POST["username"];
@@ -33,16 +38,20 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
             $errors[] = "Username is required";
         }
         else{
-            $findUsernameBSQL = "SELECT username FROM buyer WHERE username = '$username'";
-            $sqlUsernameB = mysqli_query($connection, $findUsernameBSQL);
+            $sqlUsernameB = mysqli_execute_query($connection, "SELECT username FROM buyer WHERE username = ?", [$username]);
             if (mysqli_num_rows($sqlUsernameB) > 0){
                 $errors[] = "Username already exists";
             }
             else{
-                $findUsernameVSQL = "SELECT username FROM vendor WHERE username = '$username'";
-                $sqlUsernameV = mysqli_query($connection, $findUsernameVSQL);
+                $sqlUsernameV = mysqli_execute_query($connection, "SELECT username FROM vendor WHERE username = ?", [$username]);
                 if (mysqli_num_rows($sqlUsernameV) > 0){
                     $errors[] = "Username already exists";
+                }
+                else{
+                    $sqlUsernameA = mysqli_execute_query($connection, "SELECT username FROM admin WHERE username = ?", [$username]);
+                    if (mysqli_num_rows($sqlUsernameA) > 0){
+                        $errors[] = "Username already exists";
+                    }
                 }
             }
         }
@@ -78,50 +87,24 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
         }
 
         if (empty($errors)) {
-            $insert = $connection -> prepare("INSERT INTO buyer (firstName, lastName, username, phoneNum, email, address, password, buyerRating, eWalletAmount, notify) VALUES (?,?,?,?,?,?,?,0.00,0.00,?)");
-            $insert -> bind_param("sssssssb", $firstName, $lastName, $username, $phoneNum, $email, $address, $password, $notify);
-
-            if ($insert -> execute()){
-                session_start();
-                $user = "SELECT buyerID FROM buyer WHERE username = '$username'";
-                $userDetails = mysqli_fetch_array(mysqli_query($connection, $user));
-
-                $_SESSION["userID"] = $userDetails["buyerID"];
-                $_SESSION["firstName"] = $firstName;
-                $_SESSION["lastName"] = $lastName;
-                $_SESSION["username"] = $username;
-                $_SESSION["phoneNum"] = $phoneNum;
-                $_SESSION["email"] = $email;
-                $_SESSION["address"] = $address;
-                $_SESSION["userType"] = "buyer";
-                
-                $cartInsert = $connection -> prepare("INSERT INTO cart (totalPrice, userID) VALUES (0.00,?)");
-                $cartInsert -> bind_param("s", $_SESSION["userID"]);
-                if ($cartInsert -> execute()){
-                    $findCartSQL = "SELECT cartID FROM cart WHERE userID = '". $_SESSION["userID"] ."'";
-                    $sqlCart = mysqli_fetch_array(mysqli_query($connection, $findCartSQL));
-                    $_SESSION["cartID"] = $sqlCart["cartID"];
-                    $success = true;
-                    $_SESSION["message"] = "Account registered successfully";
-                }
-                else{
-                    echo "<h1>Account registration error</h1>";
-                    echo "<h3>Account couldn't be registered due to the following errors:</h3>";
-                    echo "<div class='form-errorBoard error'>";
-                        echo "<h4>". $cartInsert -> error ."</h4>";
-                    echo "</div>";
-                    echo "<a href='accountRegistration.html' class='form-returnLink'>Return to registration page</a>";
-                }
+            $notifyChecked = 0;
+            if (!empty($notify)){
+                $notifyChecked = 1;
             }
-            else{
-                echo "<h1>Account registration error</h1>";
-                echo "<h3>Account couldn't be registered due to the following errors:</h3>";
-                echo "<div class='form-errorBoard error'>";
-                    echo "<h4>". $insert -> error ."</h4>";
-                echo "</div>";
-                echo "<a href='accountRegistration.html' class='form-returnLink'>Return to registration page</a>";
-            }   
-            $insert -> close();         
+            mysqli_execute_query($connection, "INSERT INTO buyer (firstName, lastName, username, phoneNum, email, address, password, buyerRating, eWalletAmount, notify) VALUES (?, ?, ?, ?, ?, ?, ?, '0', '0', ?)", [$firstName, $lastName, $username, $phoneNum, $email, $address, password_hash($password, PASSWORD_DEFAULT), $notifyChecked]);
+            $userDetails = mysqli_fetch_array(mysqli_execute_query($connection, "SELECT buyerID FROM buyer WHERE username = ?", [$username]));
+
+            mysqli_commit($connection);
+            $success = true;
+            $_SESSION["message"] = "Account registered successfully";
+            $_SESSION["userID"] = $userDetails["buyerID"];
+            $_SESSION["firstName"] = $firstName;
+            $_SESSION["lastName"] = $lastName;
+            $_SESSION["username"] = $username;
+            $_SESSION["phoneNum"] = $phoneNum;
+            $_SESSION["email"] = $email;
+            $_SESSION["address"] = $address;
+            $_SESSION["userType"] = "buyer"; 
         } else {
             echo "<h1>Account registration error</h1>";
             echo "<h3>Account couldn't be registered due to the following error(s):</h3>";
@@ -133,12 +116,26 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
             echo "<a href='accountRegistration.html' class='form-returnLink'>Return to registration page</a>";
         }
     }
-    $connection -> close();
-} else {
-    echo "<h1>Access is denied</h1>";
-    echo "<h3>You must first complete the registration form</h3>";
-}
+    catch(Exception $error){
+        echo "<h1>Account registration error</h1>";
+        echo "<h3>Account couldn't be registered due to the following error(s):</h3>";
+        echo "<div class='form-errorBoard error'>";
+            echo "<h4>Error: ". $error->getMessage() ."</h4>";
+        echo "</div>";
+        echo "<a href='accountRegistration.html' class='form-returnLink'>Return to registration page</a>";
 
+        if ($connectionActive == true){
+            mysqli_rollback($connection);
+        }
+    }
+    
+    if ($connection != null){
+        $connection->close();
+    }
+} else {
+    $success = true;
+    $_SESSION["message"] = "Error: POST error occured";
+}
 echo "</div>";
 
 if ($success == true){

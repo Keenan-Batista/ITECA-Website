@@ -236,6 +236,72 @@ function validateAdminCreation() {
     return valid;
 }
 
+function validateUserCreation(){
+    let valid = true;
+    const fName = document.getElementById("fName").value.trim();
+    const lName = document.getElementById("lName").value.trim();
+    const username = document.getElementById("username").value.trim();
+    const phoneNum = document.getElementById("phoneNum").value.trim();
+    const email = document.getElementById("email").value.trim();
+    const address = document.getElementById("address").value.trim();
+    const password = document.getElementById("password").value.trim();
+    const conPassword = document.getElementById("conPassword").value.trim();
+
+    document.querySelectorAll(".error").forEach(
+        function (message) {
+            message.textContent = "";
+        }
+    )
+
+    if (fName === "") {
+        document.getElementById("fNameError").textContent = "First name is required";
+        valid = false;
+    }
+    if (lName === "") {
+        document.getElementById("lNameError").textContent = "Last name is required";
+        valid = false;
+    }
+    if (username === "") {
+        document.getElementById("usernameError").textContent = "Username is required";
+        valid = false;
+    }
+    if (phoneNum === "") {
+        document.getElementById("phoneNumError").textContent = "Phone number is required";
+        valid = false;
+    }
+    if (email === "") {
+        document.getElementById("emailError").textContent = "Email is required";
+        valid = false;
+    }
+    else if (!emailPattern.test(email)) {
+        document.getElementById("emailError").textContent = "Email is invalid";
+        valid = false;
+    }
+    if (address === "") {
+        document.getElementById("addressError").textContent = "Address is required";
+        valid = false;
+    }
+
+    if (password === "") {
+        document.getElementById("passwordError").textContent = "Password is required";
+        valid = false;
+    }
+    else if (password.length < 8) {
+        document.getElementById("passwordError").textContent = "Password must be at least 8 characters or more in length";
+        valid = false;
+    }
+    if (conPassword === "") {
+        document.getElementById("conPasswordError").textContent = "Password must be repeated for confirmation";
+        valid = false;
+    }
+    else if (password !== conPassword) {
+        document.getElementById("conPasswordError").textContent = "Password and confirmation password don't match";
+        valid = false;
+    }
+
+    return valid;
+}
+
 function closeMessage(){
     let msg = document.getElementById("message");
     msg.classList.remove("msg");

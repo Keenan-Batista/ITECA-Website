@@ -1,6 +1,6 @@
 <?php
+session_start();
 if ($_SERVER["REQUEST_METHOD"] == "POST") {
-    session_start();
     $infoPriority = $_POST["infoPriority"];
     $adPriority = $_POST["adPriority"];
     $orderItem = $_POST["orderItem"];

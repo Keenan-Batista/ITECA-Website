@@ -3,17 +3,14 @@ echo "<link rel='stylesheet' href='style.css'>";
 echo "<div class='form-accountDetails'>";
 $userType = null;
 $success = false;
+session_start();
 
 if ($_SERVER["REQUEST_METHOD"] == "POST") {
-    $connection = new mysqli("localhost", "root", "", "c2cMarketplacedb");
-    $adminConnection = new mysqli("localhost", "root", "", "c2c_admin_db");
+    mysqli_report(MYSQLI_REPORT_ERROR | MYSQLI_REPORT_STRICT);
+    $connection = null;
 
-    if ($connection->connect_error) {
-        die("Connection has failed:" . $connection->connect_error);
-    }
-    else if ($adminConnection->connect_error){
-        die("Connection has failed:" . $adminConnection->connect_error);
-    } else {
+    try{
+        $connection = new mysqli("localhost", "root", "", "c2cMarketplacedb");
         $username = $_POST["username"];
         $password = $_POST["password"];
         $errors = [];
@@ -26,23 +23,20 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
         }
 
         if (!empty($username) && !empty($password)) {
-            $findUsernameSQL = "SELECT * FROM buyer WHERE username = '$username'";
-            $sqlUsernameB = mysqli_query($connection, $findUsernameSQL);
+            $sqlUsernameB = mysqli_execute_query($connection, "SELECT * FROM buyer WHERE username = ?", [$username]);
             
             if (mysqli_num_rows($sqlUsernameB) <= 0) {
-                $findUsernameSQL = "SELECT * FROM vendor WHERE username = '$username'";
-                $sqlUsernameV = mysqli_query($connection, $findUsernameSQL);
+                $sqlUsernameV = mysqli_execute_query($connection, "SELECT * FROM vendor WHERE username = ?", [$username]);
                 
                 if (mysqli_num_rows($sqlUsernameV) <= 0) {
-                    $findUsernameSQL = "SELECT * FROM admin WHERE username = '$username'";
-                    $sqlUsernameA = mysqli_query($adminConnection, $findUsernameSQL);
+                    $sqlUsernameA = mysqli_execute_query($connection, "SELECT * FROM admin WHERE username = ?", [$username]);
                     
                     if (mysqli_num_rows($sqlUsernameA) <= 0) {
                         $errors[] = "Username or password is incorrect";
                     }
                     else{
                         $userDetails = mysqli_fetch_array($sqlUsernameA);
-                        if ($userDetails["password"] === $password){
+                        if (password_verify($password, $userDetails["password"])){
                             $userType = "admin";
                         }
                         else{
@@ -52,7 +46,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
                 }
                 else{
                     $userDetails = mysqli_fetch_array($sqlUsernameV);
-                    if ($userDetails["password"] === $password){
+                    if (password_verify($password, $userDetails["password"])){
                         $userType = "vendor";
                     }
                     else{
@@ -62,7 +56,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
             }
             else{
                 $userDetails = mysqli_fetch_array($sqlUsernameB);
-                if ($userDetails["password"] === $password){
+                if (password_verify($password, $userDetails["password"])){
                     $userType = "buyer";
                 }
                 else{
@@ -72,9 +66,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
         }
 
         if (empty($errors)) {
-            session_start();
-            $user = "SELECT * FROM $userType WHERE username = '$username'";
-            $userDetails = null;
+            $userDetails = mysqli_fetch_array(mysqli_execute_query($connection, "SELECT * FROM $userType WHERE username = ?", [$username]));
 
             unset($_SESSION["userID"]);
             unset($_SESSION["firstName"]);
@@ -83,31 +75,24 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
             unset($_SESSION["phoneNum"]);
             unset($_SESSION["email"]);
             unset($_SESSION["address"]);
-            unset($_SESSION["cartID"]);
             unset($_SESSION["userType"]);
 
+            $_SESSION["userID"] = $userDetails[$userType."ID"];
+            $_SESSION["username"] = $userDetails["username"];
+            $_SESSION["userType"] = $userType;
+
             if ($userType != "admin"){
-                $userDetails = mysqli_fetch_array(mysqli_query($connection, $user));
                 $_SESSION["firstName"] = $userDetails["firstName"];
                 $_SESSION["lastName"] = $userDetails["lastName"];
                 $_SESSION["phoneNum"] = $userDetails["phoneNum"];
                 $_SESSION["email"] = $userDetails["email"];
                 $_SESSION["address"] = $userDetails["address"];
-
-                $findCartSQL = "SELECT cartID FROM cart WHERE userID = '". $userDetails[$userType."ID"] ."'";
-                $sqlCart = mysqli_fetch_array(mysqli_query($connection, $findCartSQL));
-                $_SESSION["cartID"] = $sqlCart["cartID"];
-            }
-            else{
-                $userDetails = mysqli_fetch_array(mysqli_query($adminConnection, $user));
             }
 
-            $_SESSION["userID"] = $userDetails[$userType."ID"];
-            $_SESSION["username"] = $userDetails["username"];
-            $_SESSION["userType"] = $userType;
             $_SESSION["message"] = "Account logged in successfully";
             $success = true;
-        } else {
+        }
+        else {
             echo "<h1>Account login error</h1>";
             echo "<h3>Account couldn't be logged into due to the following error(s):</h3>";
             echo "<div class='form-errorBoard error'>";
@@ -118,12 +103,20 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
             echo "<a href='accountLogin.html' class='form-returnLink'>Return to login page</a>";
         }
     }
-    $connection->close();
+    catch(Exception $error){
+        echo "<h1>Account login error</h1>";
+        echo "<h3>Account couldn't be logged into due to the following error(s):</h3>";
+        echo "<div class='form-errorBoard error'>";
+            echo "<h4>*Error: ". $error->getMessage() ."</h4>";
+        echo "</div>";
+        echo "<a href='accountLogin.html' class='form-returnLink'>Return to login page</a>";
+    }
+    if ($connection != null){
+        $connection->close();
+    }
 } else {
-    echo "<h1>Access is denied</h1>";
-    echo "<h3>You must first complete the login form</h3>";
+    $_SESSION["message"] = "Error: POST error occured";
 }
-
 echo "</div>";
 
 if ($success == true){

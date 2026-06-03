@@ -23,7 +23,7 @@ if (isset($_SESSION["searchStatement"]) && !empty($_SESSION["searchStatement"]))
 if (isset($_SESSION["message"]) && !empty($_SESSION["message"])){
     echo "<div id='message' name='message' class='msg'>";
         echo "<p>". $_SESSION["message"] ."</p>";
-        echo "<button onclick='closeMessage()'>&times</button>";
+        echo "<button onclick='closeMessage()'>X</button>";
     echo "</div>";
     unset($_SESSION["message"]);
     echo "<script src='../script.js'></script>";
@@ -31,26 +31,28 @@ if (isset($_SESSION["message"]) && !empty($_SESSION["message"])){
 
 echo "<header>";
     echo "<h1><a href='mainPage.php'>Marketplace</a></h1>";
-    echo "<div class='form-mainHeading'>";
-        if (isset($_SESSION["userType"])) {
-            if ($_SESSION["userType"] == "vendor") {
-                echo "<div class='form-account'>";
-                    echo "<a href='createListing.html'>Create a listing</a>";
-                echo "</div>";
+    echo "<nav>";
+        echo "<div class='form-mainHeading'>";
+            if (isset($_SESSION["userType"])) {
+                if ($_SESSION["userType"] == "vendor") {
+                    echo "<div class='form-account'>";
+                        echo "<a href='createListing.html'>Create listing</a>";
+                    echo "</div>";
+                }
             }
-        }
-        echo "<div class='form-account'>";
-            echo "<a href=' $accountLink '>My Account</a>";
-        echo "</div>";
+            echo "<div class='form-account'>";
+                echo "<a href=' $accountLink '>My Account</a>";
+            echo "</div>";
 
-        if (isset($_SESSION["userID"])){
-            echo "<a href='cart.php'><button>Cart</button></a>";
-        }
-        else{
-            echo "<a href='cart.php'><button disabled>Cart</button></a>";
-        }
-        
-    echo "</div>";
+            if (isset($_SESSION["userID"])){
+                echo "<a href='cart.php'><button>Cart</button></a>";
+            }
+            else{
+                echo "<a href='cart.php'><button disabled>Cart</button></a>";
+            }
+            
+        echo "</div>";
+    echo "</nav>";
 echo "</header>";
 
 echo "<body>";
@@ -58,52 +60,60 @@ echo "<body>";
         echo "<div class='form-searchBar'>";
             echo "<div class='form-searchBarItem'>";
                 echo "<input type='hidden' id='isAdmin' name='isAdmin' value='false'>";
-                echo "<label for='infoPriority'>Search by: </label>";
                 echo "<select id='infoPriority' name='infoPriority'>";
-                    echo "<option value='title'>Title</option>";
-                    echo "<option value='price'>Price</option>";
-                    echo "<option value='category'>Category</option>";
+                    echo "<option value='title'>Search by Title</option>";
+                    echo "<option value='price'>Search by Price</option>";
+                    echo "<option value='category'>Search by Category</option>";
                 echo "</select>";
 
-                echo "<label for='orderItem'>Order by: </label>";
                 echo "<select id='orderItem' name='orderItem'>";
-                    echo "<option value='title'>Title</option>";
-                    echo "<option value='price'>Price</option>";
-                    echo "<option value='category'>Category</option>";
+                    echo "<option value='title'>Sort by Title</option>";
+                    echo "<option value='price'>Sort by Price</option>";
+                    echo "<option value='category'>Sort by Category</option>";
                 echo "</select>";
 
-                echo "<label for='adPriority'>Asc/Desc: </label>";
                 echo "<select id='adPriority' name='adPriority'>";
+                    echo "<option value='ASC'>Order in Ascending</option>";
+                    echo "<option value='DESC'>Order in Descending</option>";
                     echo "<option value='None'>None</option>";
-                    echo "<option value='ASC'>Ascending</option>";
-                    echo "<option value='DESC'>Descending</option>";
                 echo "</select>";
             echo "</div>";
 
-            echo "<input type='search' id='searchBar' name='searchBar'>";
-            echo "<button type='submit' name='tableBtn' id='tableBtn' value='listing'>Search for listing</button>";
+            echo "<div class='form-inputAndBtn'>";
+                echo "<input type='search' id='searchBar' name='searchBar'>";
+                echo "<button type='submit' name='tableBtn' id='tableBtn' value='listing'>&rarr;</button>";
+            echo "</div>";
         echo "</div>";
     echo "</form>";
 
     echo "<div class='form-productsGridContainer'>";
-        $connection = new mysqli("localhost", "root", "", "c2cMarketplacedb");
-
-        if ($connection->connect_error) {
-            die("Connection has failed:" . $connection->connect_error);
-        } else {
-            if ($listingRecords = mysqli_query($connection, $sqlStatement)){
+        mysqli_report(MYSQLI_REPORT_ERROR | MYSQLI_REPORT_STRICT);
+        $connection = null;
+        
+        try{
+            $connection = new mysqli("localhost", "root", "", "c2cMarketplacedb");
+            if ($listingRecords = mysqli_execute_query($connection, $sqlStatement)){
                 if(mysqli_num_rows($listingRecords) > 0){
                     while($recordDetails = mysqli_fetch_array($listingRecords)){
+                        $vendorDetails = mysqli_fetch_array(mysqli_execute_query($connection, "SELECT * FROM vendor WHERE vendorID = ?", [$recordDetails["vendorID"]]));
                         echo "<div class='form-productsGridItem'>";
-                            echo "<form action='productPage.php' method='POST'>";
-                                echo "<button type='submit' id='formBtn' name='formBtn' value='". $recordDetails["listingID"] ."'><img src='". $recordDetails["image"] ."' alt='Product.png'></button>";
-                            echo "</form>";
+                            echo "<div class='form-productsGridItemImage'>";
+                                echo "<form action='productPage.php' method='POST'>";
+                                    echo "<button type='submit' id='formBtn' name='formBtn' value='". $recordDetails["listingID"] ."'><img src='". $recordDetails["image"] ."' alt='Product.png'></button>";
+                                echo "</form>";
+                            echo "</div>";
+
+                            echo "<div class='form-productsGridVendor'>";
+                                echo "<h2>". $vendorDetails["username"] ."</h2>";
+                            echo "</div>";
+
                             echo "<h3>". $recordDetails["title"] ."</h3>";
-                            echo "<h4>R ". $recordDetails["price"] ."</h4>";
+                            echo "<h4 class='form-cost'>R ". $recordDetails["price"] ."</h4>";
+                            echo "<h4>". $recordDetails["category"] ."</h4>";
 
                             echo "<form action='addToCart.php' method='POST'>";
                                 if (isset($_SESSION["userID"])){
-                                    $deliveryDetails = mysqli_fetch_array(mysqli_query($connection, "SELECT * FROM delivery WHERE userType = '". $_SESSION["userType"] ."' AND userID = '". $_SESSION["userID"] ."' AND vendorID = '". $recordDetails["vendorID"] ."'"));
+                                    $deliveryDetails = mysqli_fetch_array(mysqli_execute_query($connection, "SELECT * FROM delivery WHERE userType = ? AND userID = ? AND vendorID = ?", [$_SESSION["userType"], $_SESSION["userID"], $recordDetails["vendorID"]]));
                                     if ($recordDetails["vendorID"] == $_SESSION["userID"] && $_SESSION["userType"] == 'vendor'){
                                         echo "<button name='productBtn' id='productBtn' value='-2'>Your listing</button>";
                                     }
@@ -113,8 +123,7 @@ echo "<body>";
                                             echo "<button type='submit' name='productBtn' id='productBtn' value='". $recordDetails["listingID"] ."'>Add to cart</button>";
                                         }
                                         else{
-                                            $cartItem = "SELECT * FROM cartItem WHERE deliveryID = '". $deliveryDetails["deliveryID"] ."' AND listingID = '". $recordDetails["listingID"] ."'";
-                                            if ($cartItems = mysqli_query($connection, $cartItem)){
+                                            if ($cartItems = mysqli_execute_query($connection, "SELECT * FROM cartItem WHERE deliveryID = ? AND listingID = ?", [$deliveryDetails["deliveryID"], $recordDetails["listingID"]])){
                                                 if(mysqli_num_rows($cartItems) <= 0){
                                                     echo "<input type='hidden' name='vendorID' id='vendorID' value='". $recordDetails["vendorID"] ."'>";
                                                     echo "<button type='submit' name='productBtn' id='productBtn' value='". $recordDetails["listingID"] ."'>Add to cart</button>";
@@ -129,13 +138,19 @@ echo "<body>";
                                 else{
                                     echo "<button disabled>Add to cart</button>";
                                 }
-                            echo "</div>";
-                        echo "</form>";
+                            echo "</form>";
+                        echo "</div>";
                     }
                 }
             }
         }
-        $connection->close();
+        catch(Exception $error){
+            echo "<h2>An error occured</h2>";
+        }
+
+        if ($connection != null){
+            $connection->close();
+        }
     echo "</div>";
 echo "</body>";
 echo "</html>";

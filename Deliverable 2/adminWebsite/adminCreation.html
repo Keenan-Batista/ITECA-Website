@@ -9,9 +9,9 @@
 
 <body>
     <div class="form-accountDetails">
-        <h1>Login to an account</h1>
+        <h1>Create an admin account</h1>
         <form action="adminCreation.php" method="POST" enctype="multipart/form-data" onsubmit="return validateAdminCreation()">
-            <div class="form-accountLogDetails">
+            <div class="form-accountRegDetails">
                 <div class="form-inputDetails">
                     <label for="username">Username: </label><br>
                     <div class="form-error">
@@ -19,7 +19,9 @@
                         <small class="error" id="usernameError"></small>
                     </div>
                 </div>
+            </div>
 
+            <div class="form-accountRegDetails">
                 <div class="form-inputDetails">
                     <label for="password">Password: </label><br>
                     <div class="form-error">
@@ -27,7 +29,9 @@
                         <small class="error" id="passwordError"></small>
                     </div>
                 </div>
+            </div>
 
+            <div class="form-accountRegDetails">
                 <div class="form-inputDetails">
                     <label for="password">Confirm password: </label><br>
                     <div class="form-error">

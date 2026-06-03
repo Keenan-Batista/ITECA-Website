@@ -1,37 +1,48 @@
 <?php
-$success = false;
+session_start();
 if ($_SERVER["REQUEST_METHOD"] == "POST") {
-    session_start();
     $cartItemID = $_POST["removeBtn"];
-    $connection = new mysqli("localhost", "root", "", "c2cMarketplacedb");
+    $deliveryID = $_POST["deliveryID"];
+    $connectionActive = false;
+    mysqli_report(MYSQLI_REPORT_ERROR | MYSQLI_REPORT_STRICT);
+    $connection = null;
+    
+    try {
+        $connection = new mysqli("localhost", "root", "", "c2cMarketplacedb");
+        mysqli_autocommit($connection, false);
+        mysqli_begin_transaction($connection);
+        $connectionActive = true;
 
-    if ($connection->connect_error) {
-        die("Connection has failed:" . $connection->connect_error);
-    }
-    else {
-        if (empty($errors)) {            
-            $deleteItems = "Delete FROM cartItem WHERE cartItemID = '$cartItemID'";
-            mysqli_query($connection, $deleteItems);
-            $_SESSION["message"] = "Product removed from cart";
-            $success = true;
-        } else {
-            echo "<h1>Product error</h1>";
-            echo "<h3>Product wasn't removed from the cart due to the following errors:</h3>";
-            echo "<div class='form-errorBoard error'>";
-            foreach ($errors as $error) {
-                echo "<h4>*$error</h4>";
-            }
-            echo "</div>";
-            echo "<a href='cart.php' class='form-returnLink'>Return to cart</a>";
+        $cartItem = mysqli_fetch_array(mysqli_execute_query($connection, "SELECT * FROM cartItem WHERE cartItemID = ?", [$cartItemID]));       
+        mysqli_execute_query($connection, "Delete FROM cartItem WHERE cartItemID = ?", [$cartItemID]);
+
+        $deliveryCartItems = mysqli_execute_query($connection, "SELECT * FROM cartItem WHERE deliveryID = ?", [$deliveryID]);
+        if (mysqli_num_rows($deliveryCartItems) <= 0){
+            mysqli_execute_query($connection, "DELETE FROM delivery WHERE deliveryID = ?", [$deliveryID]);
+            mysqli_execute_query($connection, "DELETE FROM deliveryMessage WHERE deliveryID = ?", [$deliveryID]);
+        }
+        else{
+            $deliveryDetails = mysqli_fetch_array(mysqli_execute_query($connection, "SELECT * FROM delivery WHERE deliveryID = ?", [$deliveryID]));
+            $listingDetails = mysqli_fetch_array(mysqli_execute_query($connection, "SELECT * FROM listing WHERE listingID = ?", [$cartItem["listingID"]]));
+            mysqli_execute_query($connection, "UPDATE delivery SET totalCost = ? WHERE deliveryID = ?", [($deliveryDetails["totalCost"] - ($listingDetails["price"] * $cartItem["quantity"])), $deliveryID]);
+        }
+
+        $_SESSION["message"] = "Product removed from cart successfully";
+        mysqli_commit($connection);
+    } 
+    catch(Exception $error) {
+        $_SESSION["message"] = "Error: ". $error->getMessage();
+        if ($connectionActive == true){
+            mysqli_rollback($connection);
         }
     }
-    $connection -> close();
-} else {
-    echo "<h1>An error occurred</h1>";
-}
-echo "</div>";
 
-if ($success == true){
-    header('Location:cart.php');
+    if ($connection != null){
+        $connection->close();
+    }
+} else {
+    $_SESSION["message"] = "Error: POST error occured";
 }
+
+header('Location:cart.php');
 ?>

@@ -10,7 +10,6 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
     unset($_SESSION["email"]);
     unset($_SESSION["address"]);
     unset($_SESSION["userType"]);
-    unset($_SESSION["cartID"]);
     $_SESSION["message"] = "Successfully logged out of account";
 }
 

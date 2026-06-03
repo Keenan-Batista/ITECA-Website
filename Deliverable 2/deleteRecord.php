@@ -1,45 +1,44 @@
 <?php
-echo "<link rel='stylesheet' href='style.css'>";
-echo "<div class='form-accountDetails'>";
-
+session_start();
 if ($_SERVER["REQUEST_METHOD"] == "POST") {
-    session_start();
     $recordID = $_POST["formBtn"];
     $recordType = $_POST["recordType"];
     $userType = $_SESSION["userType"];
+    $connectionActive = false;
+    mysqli_report(MYSQLI_REPORT_ERROR | MYSQLI_REPORT_STRICT);
+    $connection = null;
 
-    if ($recordType != "admin"){
-        $connection = new mysqli("localhost", "root", "", "c2cMarketplacedb");
-    }
-    else{
-        $connection = new mysqli("localhost", "root", "", "c2c_admin_db");
+    if (isset($_POST["userType"])){
+        $userType = $_POST["userType"];
     }
     
-    if ($connection->connect_error) {
-        die("Connection has failed:" . $connection->connect_error);
-    }
-    else {
-        $_SESSION["message"] = "Account has been deleted";
-        $deleteRecord = "Delete FROM $recordType WHERE ". $recordType ."ID = '$recordID'";
-        if ($recordType != "listing"){
+    try{
+        $connection = new mysqli("localhost", "root", "", "c2cMarketplacedb");
+        mysqli_autocommit($connection, false);
+        mysqli_begin_transaction($connection);
+        $connectionActive = true;
+
+        $_SESSION["message"] = "Account has been deleted successfully";
+        if ($recordType != "listing" && $recordType != "delivery"){
             if ($recordType != "admin"){
-                $cart = "SELECT cartID FROM cart WHERE userID = '$recordID'";
-                $cartID = mysqli_fetch_array(mysqli_query($connection, $cart));
-                $deleteCart = "Delete FROM cart WHERE userID = '$recordID'";
-                $deleteCartItems = "Delete FROM cartItem WHERE cartID = '". $cartID["cartID"] ."'";      
-                mysqli_query($connection, $deleteCart);
-                mysqli_query($connection, $deleteCartItems);
+                $deliveryID = mysqli_fetch_array(mysqli_execute_query($connection, "SELECT deliveryID FROM delivery WHERE userID = ?", [$recordID]));  
+                mysqli_execute_query($connection, "Delete FROM delivery WHERE userID = ?", [$recordID]);
+                mysqli_execute_query($connection, "DELETE FROM deliveryMessage WHERE deliveryID = ?", [$deliveryID["deliveryID"]]);
+                mysqli_execute_query($connection, "Delete FROM cartItem WHERE deliveryID = ?", [$deliveryID["deliveryID"]]);
 
                 if ($recordType == 'vendor'){
-                    $listing = "SELECT * FROM listing WHERE vendorID = '$recordID'";
-                    if ($listingDetails = mysqli_query($connection, $listing)){
-                        if(mysqli_num_rows($listingDetails) > 0){
-                            while($recordDetails = mysqli_fetch_array($listingDetails)){
-                                unlink(substr($recordDetails["image"], 3));
-                                $deleteListings = "Delete FROM listing WHERE listingID = '". $recordDetails["listingID"] ."'";
-                                mysqli_query($connection, $deleteListings);
-                                $deleteCartListings = "Delete FROM cartItem WHERE listingID = '". $recordDetails["listingID"] ."'";
-                                mysqli_query($connection, $deleteCartListings);
+                    $listingDetails = mysqli_execute_query($connection, "SELECT * FROM listing WHERE vendorID = ?", [$recordID]);
+                    if(mysqli_num_rows($listingDetails) > 0){
+                        while($recordDetails = mysqli_fetch_array($listingDetails)){
+                            unlink(substr($recordDetails["image"], 3));
+                            $cartItemDetails = mysqli_fetch_array(mysqli_execute_query($connection, "SELECT * FROM cartItem WHERE listingID = ?", [$recordDetails["listingID"]]));
+                            mysqli_execute_query($connection, "Delete FROM listing WHERE listingID = ?", [$recordDetails["listingID"]]);
+                            mysqli_execute_query($connection, "Delete FROM cartItem WHERE listingID = ?", [$recordDetails["listingID"]]);
+
+                            $deliveryCartItems = mysqli_execute_query($connection, "SELECT * FROM cartItem WHERE deliveryID = ?", [$cartItemDetails["deliveryID"]]);
+                            if (mysqli_num_rows($deliveryCartItems) <= 0){
+                                mysqli_execute_query($connection, "DELETE FROM delivery WHERE deliveryID = ?", [$cartItemDetails["deliveryID"]]);
+                                mysqli_execute_query($connection, "DELETE FROM deliveryMessage WHERE deliveryID = ?", [$cartItemDetails["deliveryID"]]);
                             }
                         }
                     }
@@ -54,35 +53,75 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
                     unset($_SESSION["email"]);
                     unset($_SESSION["address"]);
                     unset($_SESSION["userType"]);
-                    unset($_SESSION["cartID"]);
                 }
-                $_SESSION["message"] = "Account has been deleted";
+                $_SESSION["message"] = "Account has been deleted successfully";
             }
         }
-        else {
-            $listing = "SELECT * FROM listing WHERE listingID = '$recordID'";
-            $listingDetails = mysqli_fetch_array(mysqli_query($connection, $listing));
-            unlink(substr($listingDetails["image"], 3));
-            $_SESSION["message"] = "Listing has been deleted";
-
-            $deleteCartItems = "Delete FROM cartItem WHERE listingID = '$recordID'";      
-            mysqli_query($connection, $deleteCartItems);
+        else if ($recordType == "listing") {
+            $listingDetails = mysqli_fetch_array(mysqli_execute_query($connection, "SELECT * FROM listing WHERE listingID = ?", [$recordID]));
+            $cartItems = mysqli_execute_query($connection, "SELECT * FROM cartItem WHERE listingID = ?", [$recordID]);
+            mysqli_execute_query($connection, "Delete FROM cartItem WHERE listingID = ?", [$recordID]);
+            
+            if(mysqli_num_rows($cartItems) > 0){
+                while($cartItemDetails = mysqli_fetch_array($cartItems)){
+                    $deliveryCartItems = mysqli_execute_query($connection, "SELECT * FROM cartItem WHERE deliveryID = ?", [$cartItemDetails["deliveryID"]]);
+                    if (mysqli_num_rows($deliveryCartItems) <= 0){
+                        mysqli_execute_query($connection, "DELETE FROM delivery WHERE deliveryID = ?", [$cartItemDetails["deliveryID"]]);
+                        mysqli_execute_query($connection, "DELETE FROM deliveryMessage WHERE deliveryID = ?", [$cartItemDetails["deliveryID"]]);
+                    }
+                    else{
+                        $deliveryDetails = mysqli_fetch_array(mysqli_execute_query($connection, "SELECT * FROM delivery WHERE deliveryID = ?", [$cartItemDetails["deliveryID"]]));
+                        mysqli_execute_query($connection, "UPDATE delivery SET totalCost = ? WHERE deliveryID = ?", [($deliveryDetails["totalCost"] - ($listingDetails["price"] * $cartItemDetails["quantity"])), $cartItemDetails["deliveryID"]]);
+                    }
+                }
+            }
         }
-        mysqli_query($connection, $deleteRecord); 
+        else{
+            mysqli_execute_query($connection, "Delete FROM cartItem WHERE deliveryID = ?", [$recordID]);
+            $_SESSION["message"] = "Delivery has been cancelled successfully";
+        }
+
+        $listingDetails = mysqli_fetch_array(mysqli_execute_query($connection, "SELECT * FROM listing WHERE listingID = ?", [$recordID]));
+        mysqli_execute_query($connection, "Delete FROM $recordType WHERE ". $recordType ."ID = ?", [$recordID]);
+        if ($recordType == "listing") {
+            unlink(substr($listingDetails["image"], 3));
+            $_SESSION["message"] = "Listing has been deleted successfully";
+        }
+        else if ($recordType == "delivery"){
+            mysqli_execute_query($connection, "DELETE FROM deliveryMessage WHERE deliveryID = ?", [$recordID]);
+        }
+        mysqli_commit($connection);
     }
-    $connection -> close();
+    catch(Exception $error){
+        $_SESSION["message"] = "Error: ". $error->getMessage();
+        if ($connectionActive == true){
+            mysqli_rollback($connection);
+        }
+    }
+
+    if ($connection != null){
+        $connection->close();
+    }
 }
 else{
-    echo "<h1>An error occurred</h1>";
+    $_SESSION["message"] = "Error: POST error occured";
 }
 echo "</div>";
 
 if ($userType != "admin"){
-    if ($recordType != "listing"){
+    if ($recordType != "listing" && $recordType != "delivery"){
         header('Location:mainWebsite/mainPage.php');
     }
-    else{
+    else if ($recordType == "listing"){
         header('Location:mainWebsite/accountCenter(ProfileDetails).php');
+    }
+    else{
+        if ($userType == "user"){
+            header('Location:mainWebsite/cart.php');
+        }
+        else{
+            header('Location:mainWebsite/accountCenter(Deliveries).php');
+        }
     }
 }
 else{

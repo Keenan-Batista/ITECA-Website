@@ -1,81 +1,67 @@
 <?php
-echo "<link rel='stylesheet' href='../style.css'>";
-echo "<div class='form-accountDetails'>";
-$success = false;
-
 if ($_SERVER["REQUEST_METHOD"] == "POST") {
     session_start();
-    $errors = [];
+    $success = true;
+    $connectionActive = false;
     $total = $_POST["total"];
     $currentAmount = $_POST["currentAmount"];
-    $connection = new mysqli("localhost", "root", "", "c2cMarketplacedb");
-
-    if ($connection->connect_error) {
-        die("Connection has failed:" . $connection->connect_error);
+    $deliveryID = $_POST["paymentBtn"];
+    
+    if ($total > $currentAmount){
+        $_SESSION["message"] = "You don't have enough funds";
+        $success = false;
     }
-    else {
-        if ($total > $currentAmount){
-            $errors = ["You don't have enough funds"];
-        }
+    mysqli_report(MYSQLI_REPORT_ERROR | MYSQLI_REPORT_STRICT);
+    $connection = null;
 
-        if (empty($errors)) {
-            $user = "SELECT * FROM ". $_SESSION["userType"] ." WHERE ". $_SESSION["userType"] ."ID = '". $_SESSION["userID"] ."'";
-            $userDetails = mysqli_fetch_array(mysqli_query($connection, $user));
+    if ($success == true) {
+        try{
+            $connection = new mysqli("localhost", "root", "", "c2cMarketplacedb");
+            mysqli_autocommit($connection, false);
+            mysqli_begin_transaction($connection);
+            $connectionActive = true;
+
+            $userDetails = mysqli_fetch_array(mysqli_execute_query($connection, "SELECT * FROM ". $_SESSION["userType"] ." WHERE ". $_SESSION["userType"] ."ID = ?", [$_SESSION["userID"]]));
+            $deliveryDetails = mysqli_fetch_array(mysqli_execute_query($connection, "SELECT * FROM delivery WHERE deliveryID = ?", [$deliveryID]));
             $newWallet = $userDetails["eWalletAmount"] - $total;
-            $updateWallet = "UPDATE ". $_SESSION["userType"] ." SET eWalletAmount = $newWallet WHERE ". $_SESSION["userType"] ."ID = '". $_SESSION["userID"] ."'";
-            
-            if ($connection -> query($updateWallet) === true){
-                $cart = "SELECT cartID FROM cart WHERE userID = '". $_SESSION["userID"] ."'";
-                $cartID = mysqli_fetch_array(mysqli_query($connection, $cart));
-                $cartItems = "SELECT * FROM cartItem WHERE cartID = '". $cartID["cartID"] ."'";
-                if ($cartItemRecords = mysqli_query($connection, $cartItems)){
-                    if(mysqli_num_rows($cartItemRecords) > 0){
-                        while($recordDetails = mysqli_fetch_array($cartItemRecords)){
-                            $listing = "SELECT * FROM listing WHERE listingID = '". $recordDetails["listingID"] ."'";
-                            $listingDetails = mysqli_fetch_array(mysqli_query($connection, $listing));
-                            $newStock = $listingDetails["inStock"] - $recordDetails["quantity"];
+            mysqli_execute_query($connection, "UPDATE ". $_SESSION["userType"] ." SET eWalletAmount = ? WHERE $newWallet = ?", [$_SESSION["userType"] ."ID", $_SESSION["userID"]]);
+            $cartItems = mysqli_execute_query($connection, "SELECT * FROM cartItem WHERE deliveryID = ?", [$deliveryID]);
 
-                            $vendor = "SELECT * FROM vendor WHERE vendorID = '". $listingDetails["vendorID"] ."'";
-                            $vendorDetails = mysqli_fetch_array(mysqli_query($connection, $vendor));
-                            $newVendorWallet = $vendorDetails["eWalletAmount"] + ($listingDetails["price"] * $recordDetails["quantity"]);
-
-                            $updateListing = "UPDATE listing SET inStock = $newStock WHERE listingID = '". $recordDetails["listingID"] ."'";
-                            $updateVendorWallet = "UPDATE vendor SET eWalletAmount = $newVendorWallet WHERE vendorID = '". $vendorDetails["vendorID"] ."'";
-                            mysqli_query($connection, $updateListing);
-                            mysqli_query($connection, $updateVendorWallet);
-                        }
-                    }
-                }
-                $deleteCartItems = "Delete FROM cartItem WHERE cartID = '". $cartID["cartID"] ."'";
-                mysqli_query($connection, $deleteCartItems);
-                $success = true;
-                $_SESSION["message"] = "Purchase was successful";
+            while($cartItem = mysqli_fetch_array($cartItems)){
+                $listingDetails = mysqli_fetch_array(mysqli_execute_query($connection, "SELECT * FROM listing WHERE listingID = ?", [$cartItem["listingID"]]));
+                $newStock = $listingDetails["inStock"] - $cartItem["quantity"];
+                $vendorDetails = mysqli_fetch_array(mysqli_execute_query($connection, "SELECT * FROM vendor WHERE vendorID = ?", [$listingDetails["vendorID"]]));
+                $newVendorWallet = $vendorDetails["eWalletAmount"] + ($listingDetails["price"] * $cartItem["quantity"]);
+                mysqli_execute_query($connection, "UPDATE listing SET inStock = ? WHERE listingID = ?", [$newStock, $cartItem["listingID"]]);
+                mysqli_execute_query($connection, "UPDATE vendor SET eWalletAmount = ? WHERE vendorID = ?", [$newVendorWallet, $vendorDetails["vendorID"]]);
             }
-            else{
-                echo "<h3>Purchase couldn't be performed due to the following errors:</h3>";
-                echo "<div class='form-errorBoard error'>";
-                    echo "<h4>*". $connection -> error ."</h4>";
-                echo "</div>";
-                echo "<a href='cart.php' class='form-returnLink'>Return to cart</a>";
-            }   
+
+            mysqli_execute_query($connection, "Delete FROM cartItem WHERE deliveryID = ?", [$deliveryID]);
+            mysqli_execute_query($connection, "Delete FROM delivery WHERE deliveryID = ?", [$deliveryID]);
+            mysqli_execute_query($connection, "Delete FROM deliveryMessage WHERE deliveryID = ?", [$deliveryID]);
+            $ratingHistory = mysqli_execute_query($connection, "SELECT * FROM userRatingHistory WHERE userType = ? AND userID = ? AND vendorID = ?", [$deliveryDetails["userType"], $deliveryDetails["userID"], $deliveryDetails["vendorID"]]);
+            if (mysqli_num_rows($ratingHistory) <= 0){
+                mysqli_execute_query($connection, "INSERT INTO userRatingHistory (rated, ratingAmount, ratingType, userType, userID, vendorID) VALUES (0, 0, 'buyer', ?, ?, ?)", [$deliveryDetails["userType"], $deliveryDetails["userID"], $deliveryDetails["vendorID"]]);
+                mysqli_execute_query($connection, "INSERT INTO userRatingHistory (rated, ratingAmount, ratingType, userType, userID, vendorID) VALUES (0, 0, 'vendor', ?, ?, ?)", [$deliveryDetails["userType"], $deliveryDetails["userID"], $deliveryDetails["vendorID"]]);   
+            }
+
+            $_SESSION["message"] = "Purchase was successful";
+            mysqli_commit($connection);
         }
-        else{
-            echo "<h3>Purchase couldn't be performed due to the following errors:</h3>";
-                echo "<div class='form-errorBoard error'>";
-                foreach ($errors as $error) {
-                    echo "<h4>$error</h4>";
-                }
-            echo "</div>";
-            echo "<a href='cart.php' class='form-returnLink'>Return to cart</a>";
+        catch(Exception $error){
+            $_SESSION["message"] = "Error: ". $error->getMessage();
+            if ($connectionActive == true){
+                mysqli_rollback($connection);
+            }
         }
     }
-    $connection -> close();
-} else {
-    echo "<h1>An error occurred</h1>";
-}
-echo "</div>";
 
-if ($success == true){
-    header('Location:cart.php');
+    if ($connection != null){
+        $connection->close();
+    }
+} else {
+    $_SESSION["message"] = "Error: POST error occured";
 }
+
+header('Location:cart.php');
 ?>

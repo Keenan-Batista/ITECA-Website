@@ -1,57 +1,63 @@
 <?php
-$success = false;
+session_start();
 if ($_SERVER["REQUEST_METHOD"] == "POST") {
-    session_start();
+    $success = true;
     $listingID = $_POST["updateBtn"];
     $stock = $_POST["stock"];
-    $connection = new mysqli("localhost", "root", "", "c2cMarketplacedb");
+    $connectionActive = false;
+    mysqli_report(MYSQLI_REPORT_ERROR | MYSQLI_REPORT_STRICT);
+    $connection = null;
 
-    if ($connection->connect_error) {
-        die("Connection has failed:" . $connection->connect_error);
-    }
-    else {
+    try{
+        $connection = new mysqli("localhost", "root", "", "c2cMarketplacedb");
+        mysqli_autocommit($connection, false);
+        mysqli_begin_transaction($connection);
+        $connectionActive = true;
+
         if ($stock != null){
-            $listing = "SELECT inStock FROM listing WHERE listingID = '$listingID'";
-            $listingItem = mysqli_fetch_array(mysqli_query($connection, $listing));
             if ($stock < 1){
-                $errors = ["Invalid stock"];
+                $_SESSION["message"] = "Error: Invalid stock";
+                $success = false;
             }
         }
         else{
-            $errors = ["stock is required"];
+            $_SESSION["message"] = "Error: stock is required";
+            $success = false;
         }
 
-        if (empty($errors)) {   
-                $update = "Update listing SET inStock = $stock WHERE listingID = '$listingID'";
-                if ($connection -> query($update) === true){
-                    $_SESSION["message"] = "Listing's stock has been updated";
-                    $success = true;
+        if ($success == true) {
+            mysqli_execute_query($connection, "Update listing SET inStock = $stock WHERE listingID = ?", [$listingID]);
+
+            $listingItem = mysqli_fetch_array(mysqli_execute_query($connection, "SELECT * FROM listing WHERE listingID = ?", [$listingID]));
+            $cartItems = mysqli_execute_query($connection, "SELECT * FROM cartItem WHERE listingID = ?", [$listingID]);
+            while($cartItem = mysqli_fetch_array($cartItems)){
+                if ($cartItem["quantity"] > $listingItem["inStock"]){
+                    $quantityReduction = $cartItem["quantity"] - $listingItem["inStock"];
+                    $totalCost = mysqli_fetch_array(mysqli_execute_query($connection, "SELECT totalCost FROM delivery WHERE deliveryID = ?", [$cartItem["deliveryID"]]));
+                    $newCost = $totalCost["totalCost"] - ($listingItem["price"] * $quantityReduction);
+
+                    mysqli_execute_query($connection, "UPDATE cartItem SET quantity = ? WHERE cartItemID = ?", [($cartItem["quantity"] - $quantityReduction), $cartItem["cartItemID"]]);
+                    mysqli_execute_query($connection, "UPDATE delivery SET totalCost = ? WHERE deliveryID = ?", [$newCost, $cartItem["deliveryID"]]);
                 }
-                else{
-                echo "<h1>Listing stock error</h1>";    
-                echo "<h3>Listing's stock couldn't be updated due to the following errors:</h3>";
-                    echo "<div class='form-errorBoard error'>";
-                        echo "<h4>*". $connection -> error ."</h4>";
-                echo "</div>";
-                echo "<a href='accountCenter(ProfileDetails).php' class='form-returnLink'>Return to account center</a>";
-                }
-            } else {
-                echo "<h3>Listing's stock couldn't be updated due to the following errors:</h3>";
-                echo "<div class='form-errorBoard error'>";
-                foreach ($errors as $error) {
-                    echo "<h4>*$error</h4>";
-                }
-                echo "</div>";
-                echo "<a href='accountCenter(ProfileDetails).php' class='form-returnLink'>Return to account center</a>";
             }
-        }
-        $connection -> close();
-} else {
-    echo "<h1>An error occurred</h1>";
-}
-echo "</div>";
 
-if ($success == true){
-    header('Location:accountCenter(ProfileDetails).php');
+            $_SESSION["message"] = "Listing's stock has been updated successfully";
+            mysqli_commit($connection);
+        }
+    }
+    catch(Exception $error){
+        $_SESSION["message"] = "Error: ". $error->getMessage();
+        if ($connectionActive == true){
+            mysqli_rollback($connection);
+        }
+    }
+
+    if ($connection != null){
+        $connection->close();
+    }
+} else {
+    $_SESSION["message"] = "Error: POST error occured";
 }
+
+header('Location:accountCenter(ProfileDetails).php');
 ?>
