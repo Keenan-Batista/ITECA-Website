@@ -56,7 +56,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
         header("Location:adminWebsite/". $databaseTbl ."Database.php");
     }
     else{
-        header("Location:mainWebsite/mainPage.php");
+        header("Location:index.php");
     }
 }
 ?>

@@ -9,7 +9,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
 
     if ($listingID >= 0){
         try{
-            $connection = new mysqli("localhost", "root", "", "c2cMarketplacedb");
+            $connection = new mysqli("sql110.infinityfree.com", "if0_42189270", "0hPbQOshRVNsm9b", "if0_42189270_c2cmarketplacedb");
             mysqli_autocommit($connection, false);
             mysqli_begin_transaction($connection);
             $connectionActive = true;
@@ -53,6 +53,6 @@ else if ($listingID == -2){
     header('Location:accountCenter(ProfileDetails).php');
 }
 else{
-    header('Location:mainPage.php');
+    header('Location:../index.php');
 }
 ?>

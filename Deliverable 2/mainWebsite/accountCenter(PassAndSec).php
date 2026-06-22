@@ -1,7 +1,7 @@
 <?php
 session_start();
 if (!isset($_SESSION["userID"]) && empty($_SESSION["userID"])){
-    header('Location:mainPage.php');
+    header('Location:../index.php');
 }
 echo "<html lang='en'>";
 
@@ -22,10 +22,10 @@ if (isset($_SESSION["message"]) && !empty($_SESSION["message"])){
 }
 
 echo "<header>";
-    echo "<h1><a href='mainPage.php'>Marketplace</a></h1>";
+    echo "<h1><a href='../index.php'>Marketplace</a></h1>";
     echo "<div class='form-mainHeading'>";
         echo "<div class='form-account'>";
-            echo "<a href='mainPage.php'>Return to the store front</a>";
+            echo "<a href='../index.php'>Return to the store front</a>";
         echo "</div>";
     echo "</div>";
 echo "</header>";

@@ -13,7 +13,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
     }
     
     try{
-        $connection = new mysqli("localhost", "root", "", "c2cMarketplacedb");
+        $connection = new mysqli("sql110.infinityfree.com", "if0_42189270", "0hPbQOshRVNsm9b", "if0_42189270_c2cmarketplacedb");
         mysqli_autocommit($connection, false);
         mysqli_begin_transaction($connection);
         $connectionActive = true;
@@ -110,7 +110,7 @@ echo "</div>";
 
 if ($userType != "admin"){
     if ($recordType != "listing" && $recordType != "delivery"){
-        header('Location:mainWebsite/mainPage.php');
+        header('Location:index.php');
     }
     else if ($recordType == "listing"){
         header('Location:mainWebsite/accountCenter(ProfileDetails).php');

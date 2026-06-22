@@ -10,7 +10,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
     $connectionActive = false;
 
     try{
-        $connection = new mysqli("localhost", "root", "", "c2cMarketplacedb");
+        $connection = new mysqli("sql110.infinityfree.com", "if0_42189270", "0hPbQOshRVNsm9b", "if0_42189270_c2cmarketplacedb");
         mysqli_autocommit($connection, false);
         mysqli_begin_transaction($connection);
         $connectionActive = true;
@@ -34,7 +34,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
             $totalRating += $ratingNum["ratingAmount"];
         }
         $newRating = $totalRating / mysqli_num_rows($allRatings);
-        mysqli_execute_query($connection, "Update $userType SET ". $ratingType ."Rating = ? WHERE $newRating = ?", [$userType ."ID", $userID]);
+        mysqli_execute_query($connection, "Update $userType SET ". $ratingType ."Rating = ? WHERE ". $userType ."ID = ?", [$newRating, $userID]);
 
         $_SESSION["message"] = "User rated successfully";
         mysqli_commit($connection);

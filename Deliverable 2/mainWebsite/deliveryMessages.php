@@ -14,7 +14,7 @@ if ((!isset($_SESSION["userID"]) && empty($_SESSION["userID"])) || (!isset($_SES
     unset($_SESSION["deliveryID"]);
     unset($_SESSION["otherUserID"]);
     unset($_SESSION["userTypeOrigin"]);
-    header('Location:mainPage.php');
+    header('Location:../index.php');
 }
 
 unset($_SESSION["deliveryID"]);
@@ -39,7 +39,7 @@ if (isset($_SESSION["message"]) && !empty($_SESSION["message"])){
 }
 
 echo "<header>";
-    echo "<h1><a href='mainPage.php'>Marketplace</a></h1>";
+    echo "<h1><a href='../index.php'>Marketplace</a></h1>";
     echo "<div class='form-mainHeading'>";
         echo "<div class='form-account'>";
             if ($userType == "user"){
@@ -58,7 +58,7 @@ $connection = null;
 echo "<body>";
     echo "<div class='form-accountDetails'>";
         try{
-            $connection = new mysqli("localhost", "root", "", "c2cMarketplacedb");
+            $connection = new mysqli("sql110.infinityfree.com", "if0_42189270", "0hPbQOshRVNsm9b", "if0_42189270_c2cmarketplacedb");
             $deliveryMessages = mysqli_execute_query($connection, "SELECT * FROM deliveryMessage WHERE deliveryID = ?", [$deliveryID]);
             $deliveryDetails = mysqli_fetch_array(mysqli_execute_query($connection, "SELECT * FROM delivery WHERE deliveryID = ?", [$deliveryID]));
 

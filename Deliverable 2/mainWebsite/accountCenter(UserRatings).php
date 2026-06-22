@@ -1,7 +1,7 @@
 <?php
 session_start();
 if (!isset($_SESSION["userID"]) && empty($_SESSION["userID"])){
-    header('Location:mainPage.php');
+    header('Location:../index.php');
 }
 $username = $_SESSION["username"];
 
@@ -23,10 +23,10 @@ if (isset($_SESSION["message"]) && !empty($_SESSION["message"])){
 }
 
 echo "<header>";
-    echo "<h1><a href='mainPage.php'>Marketplace</a></h1>";
+    echo "<h1><a href='../index.php'>Marketplace</a></h1>";
     echo "<div class='form-mainHeading'>";
         echo "<div class='form-account'>";
-            echo "<a href='mainPage.php'>Return to the store front</a>";
+            echo "<a href='../index.php'>Return to the store front</a>";
         echo "</div>";
     echo "</div>";
 echo "</header>";
@@ -57,7 +57,7 @@ echo "<body>";
             $connection = null;
             
             try{
-                $connection = new mysqli("localhost", "root", "", "c2cMarketplacedb");
+                $connection = new mysqli("sql110.infinityfree.com", "if0_42189270", "0hPbQOshRVNsm9b", "if0_42189270_c2cmarketplacedb");
                 echo "<div class='form-title'>";
                     $recordFound = false;
                     if ($_SESSION["userType"] == "vendor"){
@@ -72,7 +72,7 @@ echo "<body>";
                                 echo "<form action='rateUser.php' method='POST'>";
                                     echo "<input type='hidden' id='userType' name='userType' value='". $ratingDetails["userType"] ."'>";
                                     echo "<input type='hidden' id='ratingType' name='ratingType' value='buyer'>";
-                                    echo "<input type='range' min=1 max=5 id='rating' name='rating'>";
+                                    echo "<input type='range' value='5' min=1 max=5 id='rating' name='rating' oninput='this.nextElementSibling.value = this.value'><output class='form-starRating'>5</output>";
                                     echo "<button type='submit' name='formBtn' id='formBtn' value='". $ratingDetails["userID"] ."'>Confirm rating</button>";
                                 echo "</form>";
                             }
@@ -89,7 +89,7 @@ echo "<body>";
                             echo "<form action='rateUser.php' method='POST'>";
                                 echo "<input type='hidden' id='userType' name='userType' value='vendor'>";
                                 echo "<input type='hidden' id='ratingType' name='ratingType' value='vendor'>";
-                                echo "<input type='range' min=1 max=5 id='rating' name='rating'>";
+                                echo "<input type='range' value='5' min=1 max=5 id='rating' name='rating' oninput='this.nextElementSibling.value = this.value'><output class='form-starRating'>5</output>";
                                 echo "<button type='submit' name='formBtn' id='formBtn' value='". $ratingDetails["vendorID"] ."'>Confirm rating</button>";
                             echo "</form>";
                         }

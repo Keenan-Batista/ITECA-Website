@@ -13,5 +13,5 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
     $_SESSION["message"] = "Successfully logged out of account";
 }
 
-header('Location:mainWebsite/mainPage.php');
+header('Location:index.php');
 ?>

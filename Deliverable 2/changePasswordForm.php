@@ -16,10 +16,10 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
 
     if ($userType != 'admin'){
         echo "<header>";
-            echo "<h1><a href='mainWebsite/mainPage.php'>Marketplace</a></h1>";
+            echo "<h1><a href='index.php'>Marketplace</a></h1>";
             echo "<div class='form-mainHeading'>";
                 echo "<div class='form-account'>";
-                    echo "<a href='mainWebsite/mainPage.php'>Return to the store front</a>";
+                    echo "<a href='index.php'>Return to the store front</a>";
                 echo "</div>";
             echo "</div>";
         echo "</header>";

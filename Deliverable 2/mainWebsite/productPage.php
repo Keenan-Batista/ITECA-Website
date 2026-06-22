@@ -11,10 +11,10 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
     echo "</head>";
 
     echo "<header>";
-        echo "<h1><a href='mainPage.php'>Marketplace</a></h1>";
+        echo "<h1><a href='../index.php'>Marketplace</a></h1>";
         echo "<div class='form-mainHeading'>";
             echo "<div class='form-account'>";
-                echo "<a href='mainPage.php'>Return to the store front</a>";
+                echo "<a href='../index.php'>Return to the store front</a>";
             echo "</div>";
         echo "</div>";
     echo "</header>";
@@ -22,7 +22,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
     $connection = null;
 
     try{
-        $connection = new mysqli("localhost", "root", "", "c2cMarketplacedb");
+        $connection = new mysqli("sql110.infinityfree.com", "if0_42189270", "0hPbQOshRVNsm9b", "if0_42189270_c2cmarketplacedb");
         echo "<body>";
         $listingCategory = null;
         echo "<div class='form-productPage'>";
@@ -95,7 +95,6 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
 
                             echo "<div class='form-productsGridVendor'>";
                                 echo "<h2>". $vendorDetails["username"] ."</h2>";
-                                echo "<h3>". $vendorDetails["vendorRating"] ."</h3>";
                             echo "</div>";
 
                             echo "<h3>". $recordDetails["title"] ."</h3>";

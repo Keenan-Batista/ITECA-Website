@@ -10,7 +10,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
     $connection = null;
 
     try{
-        $connection = new mysqli("localhost", "root", "", "c2cMarketplacedb");
+        $connection = new mysqli("sql110.infinityfree.com", "if0_42189270", "0hPbQOshRVNsm9b", "if0_42189270_c2cmarketplacedb");
         mysqli_autocommit($connection, false);
         mysqli_begin_transaction($connection);
         $connectionActive = true;
@@ -107,6 +107,6 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
 echo "</div>";
 
 if ($success == true){
-    header('Location:mainPage.php');
+    header('Location:../index.php');
 }
 ?>

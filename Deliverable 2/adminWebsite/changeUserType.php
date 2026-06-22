@@ -1,6 +1,6 @@
 <?php
 if ($_SERVER["REQUEST_METHOD"] == "POST") {
-    $connection = new mysqli("localhost", "root", "", "c2cMarketplacedb");
+    $connection = new mysqli("sql110.infinityfree.com", "if0_42189270", "0hPbQOshRVNsm9b", "if0_42189270_c2cmarketplacedb");
     
     if ($connection->connect_error) {
         die("Connection has failed:" . $connection->connect_error);

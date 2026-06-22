@@ -10,7 +10,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
     $connection = null;
 
     try{
-        $connection = new mysqli("localhost", "root", "", "c2cMarketplacedb");
+        $connection = new mysqli("sql110.infinityfree.com", "if0_42189270", "0hPbQOshRVNsm9b", "if0_42189270_c2cmarketplacedb");
         $username = $_POST["username"];
         $password = $_POST["password"];
         $errors = [];
@@ -121,7 +121,7 @@ echo "</div>";
 
 if ($success == true){
     if ($userType != "admin"){
-        header('Location:mainWebsite/mainPage.php');
+        header('Location:index.php');
     }
     else{
         header('Location:adminWebsite/adminDatabase.php');

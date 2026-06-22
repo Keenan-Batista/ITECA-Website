@@ -1,7 +1,7 @@
 <?php
 session_start();
 if (!isset($_SESSION["userID"]) && empty($_SESSION["userID"])){
-    header('Location:mainPage.php');
+    header('Location:../index.php');
 }
 $totalCost = 0;
 $totalItems = 0;
@@ -26,10 +26,10 @@ if (isset($_SESSION["message"]) && !empty($_SESSION["message"])){
 }
 
 echo "<header>";
-    echo "<h1><a href='mainPage.php'>Marketplace</a></h1>";
+    echo "<h1><a href='../index.php'>Marketplace</a></h1>";
     echo "<div class='form-mainHeading'>";
         echo "<div class='form-account'>";
-            echo "<a href='mainPage.php'>Return to the store front</a>";
+            echo "<a href='../index.php'>Return to the store front</a>";
         echo "</div>";
     echo "</div>";
 echo "</header>";
@@ -41,7 +41,7 @@ echo "<body>";
         $connection = null;
         
         try{
-            $connection = new mysqli("localhost", "root", "", "c2cMarketplacedb");
+            $connection = new mysqli("sql110.infinityfree.com", "if0_42189270", "0hPbQOshRVNsm9b", "if0_42189270_c2cmarketplacedb");
             $connectionActive = true;
 
             echo "<div class='form-cartFlex'>";
@@ -105,7 +105,7 @@ echo "<body>";
                                     echo "</form>";
 
                                     echo "<form action='../deleteRecord.php' method='POST'>";
-                                        echo "<input type='hidden' id='userType' name='userType' value='". $_SESSION["userType"] ."'>";
+                                        echo "<input type='hidden' id='userType' name='userType' value='user'>";
                                         echo "<input type='hidden' id='recordType' name='recordType' value='delivery'>";
                                         echo "<button type='submit' name='formBtn' id='formBtn' value='". $deliveryDetails["deliveryID"] ."'>Cancel order delivery</button>";
                                     echo "</form>";

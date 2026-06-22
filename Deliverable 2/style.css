@@ -79,15 +79,14 @@ button{
     color: white;
     background-color: darkcyan;
     font-weight: bold;
-    font-size: large;
+    font-size: x-large;
     cursor: pointer;
-    font-size: larger;
 }
 
 .msg{
     display: flex;
     font-family: 'Courier New', Courier, monospace;
-    font-size: large;
+    font-size: larger;
     font-weight: bold;
     color: white;
     justify-content: space-between;
@@ -113,7 +112,7 @@ button{
 
 .msg button{
     padding: 12pt;
-    font-size: large;
+    font-size: larger;
     align-self: center;
     margin-top: 0pt;
     margin-bottom: 0pt;
@@ -130,6 +129,11 @@ button{
     background-color: rebeccapurple;
 }
 
+.form-starRating{
+    color: darkgreen;
+    font-size: xx-large;
+}
+
 .form-returnLink{
     display: block;
     text-align: center;
@@ -143,6 +147,7 @@ button{
     gap: 6pt;
     align-self: stretch;
     align-content: center;
+    font-size: medium;
 }
 
 .form-mainHeading button{
@@ -243,14 +248,14 @@ body{
     margin-right: 8px;
     margin-left: 8px;
     width: auto;
-    grid-template-columns: repeat(auto-fit, minmax(180pt, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(225pt, 1fr));
     align-content: space-evenly;
     justify-items: center;
 }
 
 .form-productsGridItem{
     height: fit-content;
-    width: 180pt;
+    width: 225pt;
     background-image: linear-gradient(to bottom right, white, gray);
     margin-bottom: 8px;
     border-radius: 5px;
@@ -261,12 +266,12 @@ body{
 }
 
 .form-productsGridItem h2{
-    font-size: large;
+    font-size: x-large;
 }
 
 .form-productsGridItem h3{
     margin-left: 10px;
-    font-size: large;
+    font-size: x-large;
     margin-bottom: 5px;
 }
 
@@ -287,8 +292,8 @@ body{
 
 .form-productsGridItem img{
     display: block;
-    width: 100px;
-    height: 100px;
+    width: 150px;
+    height: 150px;
     object-fit: contain;
     border-radius: 10pt;
     padding: 4pt;
@@ -330,7 +335,7 @@ body{
 .form-productsGridVendor h3{
     margin-top: 0px;
     margin-bottom: 8px;
-    font-size: 14pt;
+    font-size: large;
 }
 
 .form-accountDetails{
@@ -360,7 +365,7 @@ body{
 
 .form-accountDetails p{
     padding: 10pt;
-    font-size: 15pt;
+    font-size: medium;
     text-align: center;
     margin-bottom: 5pt;
 }
@@ -416,7 +421,7 @@ body{
 }
 
 .form-listingDetails textarea{
-    font-size: large;
+    font-size: medium;
 }
 
 label{
@@ -428,13 +433,13 @@ input{
     border-radius: 4pt;
     padding: 5pt;
     border-color: black;
-    font-size: 12pt;
+    font-size: medium;
 }
 
 textarea{
     box-sizing: border-box;
     resize: none;
-    font-size: 12pt;
+    font-size: medium;
     width: 75%;
 }
 
@@ -678,7 +683,7 @@ th{
 }
 
 th, td{
-    font-size: medium;
+    font-size: larger;
     padding: 4pt;
 }
 
@@ -747,28 +752,28 @@ table, th, td{
 }
 
 .form-checkout h2{
-    font-size: large;
+    font-size: larger;
     overflow: auto;
     overflow-wrap: anywhere;
 }
 
 .form-checkout h3{
-    font-size: large;
+    font-size: larger;
     justify-self: center;
     margin-bottom: 4pt;
 }
 
 .form-checkout label{
-    font-size: small;
+    font-size: medium;
 }
 
 .form-checkout input{
-    font-size: small;
+    font-size: medium;
     margin-top: 2pt;
 }
 
 .form-checkout button{
-    font-size: medium;
+    font-size: x-large;
     margin-left: 0px;
     margin-right: 0px;
 }
@@ -804,7 +809,7 @@ table, th, td{
 .form-searchBarItem select{
     margin-left: 5pt;
     margin-right: 10pt;
-    font-size: 16px;
+    font-size: medium;
 }
 
 .form-searchBar input{
@@ -890,7 +895,7 @@ table, th, td{
 
 .form-productPageRight p{
     display: block;
-    font-size: medium;
+    font-size: large;
     margin-left: 25px;
     font-family: Arial, Helvetica, sans-serif;
 }
@@ -935,17 +940,17 @@ table, th, td{
 }
 
 .form-leftTimeStamp p{
-    font-size: small;
+    font-size: medium;
 }
 
 .form-rightMessage p{
-    font-size: larger;
+    font-size: x-large;
     background-color: green;
     justify-self: right;
 }
 
 .form-rightTimeStamp p{
-    font-size: small;
+    font-size: medium;
 }
 
 @media only screen and (max-width: 600px){
