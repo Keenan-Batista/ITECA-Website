@@ -25,8 +25,10 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
                 mysqli_execute_query($connection, "Delete FROM delivery WHERE userID = ?", [$recordID]);
                 mysqli_execute_query($connection, "DELETE FROM deliveryMessage WHERE deliveryID = ?", [$deliveryID["deliveryID"]]);
                 mysqli_execute_query($connection, "Delete FROM cartItem WHERE deliveryID = ?", [$deliveryID["deliveryID"]]);
+                mysqli_execute_query($connection, "Delete FROM userRatingHistory WHERE userType = ? AND userID = ? AND rated = 0", [$userType, $recordID]);
 
                 if ($recordType == 'vendor'){
+                    mysqli_execute_query($connection, "Delete FROM userRatingHistory WHERE vendorID = ? AND rated = 0", [$recordID]);
                     $listingDetails = mysqli_execute_query($connection, "SELECT * FROM listing WHERE vendorID = ?", [$recordID]);
                     if(mysqli_num_rows($listingDetails) > 0){
                         while($recordDetails = mysqli_fetch_array($listingDetails)){
@@ -65,6 +67,8 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
             if(mysqli_num_rows($cartItems) > 0){
                 while($cartItemDetails = mysqli_fetch_array($cartItems)){
                     $deliveryCartItems = mysqli_execute_query($connection, "SELECT * FROM cartItem WHERE deliveryID = ?", [$cartItemDetails["deliveryID"]]);
+                    mysqli_execute_query($connection, "UPDATE delivery SET userApproval = 0 WHERE deliveryID = ?", [$cartItemDetails["deliveryID"]]);
+                    mysqli_execute_query($connection, "UPDATE delivery SET vendorApproval = 0 WHERE deliveryID = ?", [$cartItemDetails["deliveryID"]]);
                     if (mysqli_num_rows($deliveryCartItems) <= 0){
                         mysqli_execute_query($connection, "DELETE FROM delivery WHERE deliveryID = ?", [$cartItemDetails["deliveryID"]]);
                         mysqli_execute_query($connection, "DELETE FROM deliveryMessage WHERE deliveryID = ?", [$cartItemDetails["deliveryID"]]);

@@ -13,7 +13,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
         mysqli_autocommit($connection, false);
         mysqli_begin_transaction($connection);
         $connectionActive = true;
-        $cartItem = mysqli_fetch_array(mysqli_execute_query($connection, "SELECT * FROM cartitem WHERE cartItemID = ?", [$cartItemID]));
+        $cartItem = mysqli_fetch_array(mysqli_execute_query($connection, "SELECT * FROM cartItem WHERE cartItemID = ?", [$cartItemID]));
         $listingDetails = mysqli_fetch_array(mysqli_execute_query($connection, "SELECT * FROM listing WHERE listingID = ?", [$cartItem["listingID"]]));
 
         if ($quantity != null){
@@ -38,6 +38,8 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
                 $totalCost += ($listingPrice["price"] * $deliveryCartItem["quantity"]);
             }
             mysqli_execute_query($connection, "UPDATE delivery SET totalCost = $totalCost WHERE deliveryID = ?", [$deliveryID]);
+            mysqli_execute_query($connection, "UPDATE delivery SET userApproval = 0 WHERE deliveryID = ?", [$deliveryID]);
+            mysqli_execute_query($connection, "UPDATE delivery SET vendorApproval = 0 WHERE deliveryID = ?", [$deliveryID]);
 
             $_SESSION["message"] = "Product's quantity has been updated successfully";
             mysqli_commit($connection);

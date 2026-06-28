@@ -38,6 +38,8 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
 
                     mysqli_execute_query($connection, "UPDATE cartItem SET quantity = ? WHERE cartItemID = ?", [($cartItem["quantity"] - $quantityReduction), $cartItem["cartItemID"]]);
                     mysqli_execute_query($connection, "UPDATE delivery SET totalCost = ? WHERE deliveryID = ?", [$newCost, $cartItem["deliveryID"]]);
+                    mysqli_execute_query($connection, "UPDATE delivery SET userApproval = 0 WHERE deliveryID = ?", [$cartItem["deliveryID"]]);
+                    mysqli_execute_query($connection, "UPDATE delivery SET vendorApproval = 0 WHERE deliveryID = ?", [$cartItem["deliveryID"]]);
                 }
             }
 
