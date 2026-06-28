@@ -88,7 +88,7 @@ echo "<body>";
 
                             echo "<div class='form-inputAndBtn'>";
                                 echo "<input type='search' id='searchBar' name='searchBar'>";
-                                echo "<button type='submit' name='tableBtn' id='tableBtn' value='listing'>&rarr;</button>";
+                                echo "<button type='submit' name='tableBtn' id='tableBtn' value='buyer'>&rarr;</button>";
                             echo "</div>";
                         echo "</div>";
                     echo "</form>";
