@@ -1,6 +1,6 @@
 <?php
 if ($_SERVER["REQUEST_METHOD"] == "POST") {
-    $connection = new mysqli("sql110.infinityfree.com", "if0_42189270", "0hPbQOshRVNsm9b", "if0_42189270_c2cmarketplacedb");
+    $connection = new mysqli("sql108.infinityfree.com", "if0_43564464", "C1eB0WnUdOhr", "if0_43564464_c2cmarketplacedb");
     
     if ($connection->connect_error) {
         die("Connection has failed:" . $connection->connect_error);
@@ -36,17 +36,17 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
             if ($userType == 'vendor'){
                 $deliveries = mysqli_fetch_array(mysqli_query($connection, "SELECT * FROM delivery WHERE vendorID = '". $userDetails["vendorID"] ."'"));
                 mysqli_query($connection, "DELETE FROM delivery WHERE deliveryID = '". $deliveries["deliveryID"] ."'");
-                mysqli_query($connection, "DELETE FROM deliveryMessage WHERE deliveryID = '". $deliveries["deliveryID"] ."'");
+                mysqli_query($connection, "DELETE FROM deliverymessage WHERE deliveryID = '". $deliveries["deliveryID"] ."'");
 
                 if ($listingDetails = mysqli_query($connection, "SELECT * FROM listing WHERE vendorID = '". $userDetails["vendorID"] ."'")){
                     if(mysqli_num_rows($listingDetails) > 0){
                         while($recordDetails = mysqli_fetch_array($listingDetails)){
                             mysqli_query($connection, "Delete FROM listing WHERE listingID = '". $recordDetails["listingID"] ."'");
                             
-                            $cartItems = mysqli_query($connection, "SELECT * FROM cartItem WHERE listingID = '". $recordDetails["listingID"] ."'");
-                            if (mysqli_num_rows($cartItems) > 0){
-                                while ($cartItem = mysqli_fetch_array($cartItems)){
-                                    mysqli_query($connection, "Delete FROM cartItem WHERE cartItemID = '". $cartItem["cartItemID"] ."'");
+                            $cartitems = mysqli_query($connection, "SELECT * FROM cartitem WHERE listingID = '". $recordDetails["listingID"] ."'");
+                            if (mysqli_num_rows($cartitems) > 0){
+                                while ($cartitem = mysqli_fetch_array($cartitems)){
+                                    mysqli_query($connection, "Delete FROM cartitem WHERE cartitemID = '". $cartitem["cartitemID"] ."'");
                                 }
                             }
                             $image = substr($recordDetails["image"], 3);
@@ -57,8 +57,8 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
             else{
                 mysqli_query($connection, "Update delivery SET userID = '". $newUserDetails["vendorID"] ."' WHERE userID = '". $userDetails["buyerID"] ."' AND userType = 'buyer'");
                 mysqli_query($connection, "Update delivery SET userType = 'vendor' WHERE userID = '". $newUserDetails["vendorID"] ."' AND userType = 'buyer'");
-                mysqli_query($connection, "Update userRatingHistory SET userID = '". $newUserDetails["vendorID"] ."' WHERE userID = '". $userDetails["buyerID"] ."'");
-                mysqli_query($connection, "Update userRatingHistory SET userType = 'vendor' WHERE userID = '". $newUserDetails["vendorID"] ."'");
+                mysqli_query($connection, "Update userratinghistory SET userID = '". $newUserDetails["vendorID"] ."' WHERE userID = '". $userDetails["buyerID"] ."'");
+                mysqli_query($connection, "Update userratinghistory SET userType = 'vendor' WHERE userID = '". $newUserDetails["vendorID"] ."'");
             }
 
             $_SESSION["message"] = "Account transitioned successfully";

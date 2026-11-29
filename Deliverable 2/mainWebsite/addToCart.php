@@ -9,7 +9,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
 
     if ($listingID >= 0){
         try{
-            $connection = new mysqli("sql110.infinityfree.com", "if0_42189270", "0hPbQOshRVNsm9b", "if0_42189270_c2cmarketplacedb");
+            $connection = new mysqli("sql108.infinityfree.com", "if0_43564464", "C1eB0WnUdOhr", "if0_43564464_c2cmarketplacedb");
             mysqli_autocommit($connection, false);
             mysqli_begin_transaction($connection);
             $connectionActive = true;
@@ -23,7 +23,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
                 mysqli_execute_query($connection, "INSERT INTO delivery (totalCost, deliveryAddress, userApproval, vendorApproval, userType, userID, vendorID) VALUES (0,'',0,0,?,?,?)", [$_SESSION["userType"], $_SESSION["userID"], $vendorID]);
                 $deliveryDetails = mysqli_fetch_array(mysqli_execute_query($connection, "SELECT * FROM delivery WHERE userType = ? AND userID = ? AND vendorID = ?", [$_SESSION["userType"], $_SESSION["userID"], $vendorID]));
             }
-            mysqli_execute_query($connection, "INSERT INTO cartItem (quantity, listingID, deliveryID) VALUES (1, ?, ?)", [$listingID, $deliveryDetails["deliveryID"]]);
+            mysqli_execute_query($connection, "INSERT INTO cartitem (quantity, listingID, deliveryID) VALUES (1, ?, ?)", [$listingID, $deliveryDetails["deliveryID"]]);
 
             $listingDetails = mysqli_fetch_array(mysqli_execute_query($connection, "SELECT * FROM listing WHERE listingID = ?", [$listingID]));
             mysqli_execute_query($connection, "UPDATE delivery SET totalCost = ? WHERE deliveryID = ?", [$deliveryDetails["totalCost"] + $listingDetails["price"], $deliveryDetails["deliveryID"]]);

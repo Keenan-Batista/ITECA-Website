@@ -7,7 +7,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
     $connection = null;
 
     try{
-        $connection = new mysqli("sql110.infinityfree.com", "if0_42189270", "0hPbQOshRVNsm9b", "if0_42189270_c2cmarketplacedb");
+        $connection = new mysqli("sql108.infinityfree.com", "if0_43564464", "C1eB0WnUdOhr", "if0_43564464_c2cmarketplacedb");
         mysqli_autocommit($connection, false);
         mysqli_begin_transaction($connection);
         $connectionActive = true;
@@ -18,8 +18,8 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
 
         mysqli_execute_query($connection, "Update delivery SET userID = ? WHERE userID = ? AND userType = 'buyer'", [$vendorDetails["vendorID"], $userDetails["buyerID"]]);
         mysqli_execute_query($connection, "Update delivery SET userType = 'vendor' WHERE userID = ? AND userType = 'buyer'", [$vendorDetails["vendorID"]]);
-        mysqli_execute_query($connection, "Update userRatingHistory SET userID = ? WHERE userID = ?", [$vendorDetails["vendorID"], $userDetails["buyerID"]]);
-        mysqli_execute_query($connection, "Update userRatingHistory SET userType = 'vendor' WHERE userID = ?", [$vendorDetails["vendorID"]]);
+        mysqli_execute_query($connection, "Update userratinghistory SET userID = ? WHERE userID = ?", [$vendorDetails["vendorID"], $userDetails["buyerID"]]);
+        mysqli_execute_query($connection, "Update userratinghistory SET userType = 'vendor' WHERE userID = ?", [$vendorDetails["vendorID"]]);
         mysqli_execute_query($connection, "Delete FROM buyer WHERE buyerID = ?", [$userDetails["buyerID"]]);
 
         $_SESSION["message"] = "Account registered as a vendor successfully";

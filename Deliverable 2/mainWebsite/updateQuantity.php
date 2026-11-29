@@ -1,7 +1,7 @@
 <?php
 session_start();
 if ($_SERVER["REQUEST_METHOD"] == "POST") {
-    $cartItemID = $_POST["updateBtn"];
+    $cartitemID = $_POST["updateBtn"];
     $quantity = $_POST["quantity"];
     $deliveryID = $_POST["deliveryID"];
     $connectionActive = false;
@@ -9,12 +9,12 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
     $connection = null;
     
     try{
-        $connection = new mysqli("sql110.infinityfree.com", "if0_42189270", "0hPbQOshRVNsm9b", "if0_42189270_c2cmarketplacedb");
+        $connection = new mysqli("sql108.infinityfree.com", "if0_43564464", "C1eB0WnUdOhr", "if0_43564464_c2cmarketplacedb");
         mysqli_autocommit($connection, false);
         mysqli_begin_transaction($connection);
         $connectionActive = true;
-        $cartItem = mysqli_fetch_array(mysqli_execute_query($connection, "SELECT * FROM cartItem WHERE cartItemID = ?", [$cartItemID]));
-        $listingDetails = mysqli_fetch_array(mysqli_execute_query($connection, "SELECT * FROM listing WHERE listingID = ?", [$cartItem["listingID"]]));
+        $cartitem = mysqli_fetch_array(mysqli_execute_query($connection, "SELECT * FROM cartitem WHERE cartitemID = ?", [$cartitemID]));
+        $listingDetails = mysqli_fetch_array(mysqli_execute_query($connection, "SELECT * FROM listing WHERE listingID = ?", [$cartitem["listingID"]]));
 
         if ($quantity != null){
             if ($quantity <= 0){
@@ -29,10 +29,10 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
         }
 
         if (empty($errors)) {
-            mysqli_execute_query($connection, "Update cartItem SET quantity = $quantity WHERE cartItemID = ?", [$cartItemID]);
+            mysqli_execute_query($connection, "Update cartitem SET quantity = $quantity WHERE cartitemID = ?", [$cartitemID]);
 
             $totalCost = 0;
-            $deliveryCartItems = mysqli_execute_query($connection, "SELECT * FROM cartItem WHERE deliveryID = ?", [$deliveryID]);
+            $deliveryCartItems = mysqli_execute_query($connection, "SELECT * FROM cartitem WHERE deliveryID = ?", [$deliveryID]);
             while($deliveryCartItem = mysqli_fetch_array($deliveryCartItems)){
                 $listingPrice = mysqli_fetch_array(mysqli_execute_query($connection, "SELECT price FROM listing WHERE listingID = ?", [$deliveryCartItem["listingID"]]));
                 $totalCost += ($listingPrice["price"] * $deliveryCartItem["quantity"]);

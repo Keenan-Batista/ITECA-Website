@@ -16,7 +16,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
 
     if ($success == true) {
         try{
-            $connection = new mysqli("sql110.infinityfree.com", "if0_42189270", "0hPbQOshRVNsm9b", "if0_42189270_c2cmarketplacedb");
+            $connection = new mysqli("sql108.infinityfree.com", "if0_43564464", "C1eB0WnUdOhr", "if0_43564464_c2cmarketplacedb");
             mysqli_autocommit($connection, false);
             mysqli_begin_transaction($connection);
             $connectionActive = true;
@@ -25,24 +25,24 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
             $deliveryDetails = mysqli_fetch_array(mysqli_execute_query($connection, "SELECT * FROM delivery WHERE deliveryID = ?", [$deliveryID]));
             $newWallet = $userDetails["eWalletAmount"] - $total;
             mysqli_execute_query($connection, "UPDATE ". $_SESSION["userType"] ." SET eWalletAmount = ? WHERE ". $_SESSION["userType"] ."ID = ?", [$newWallet, $_SESSION["userID"]]);
-            $cartItems = mysqli_execute_query($connection, "SELECT * FROM cartItem WHERE deliveryID = ?", [$deliveryID]);
+            $cartitems = mysqli_execute_query($connection, "SELECT * FROM cartitem WHERE deliveryID = ?", [$deliveryID]);
 
-            while($cartItem = mysqli_fetch_array($cartItems)){
-                $listingDetails = mysqli_fetch_array(mysqli_execute_query($connection, "SELECT * FROM listing WHERE listingID = ?", [$cartItem["listingID"]]));
-                $newStock = $listingDetails["inStock"] - $cartItem["quantity"];
+            while($cartitem = mysqli_fetch_array($cartitems)){
+                $listingDetails = mysqli_fetch_array(mysqli_execute_query($connection, "SELECT * FROM listing WHERE listingID = ?", [$cartitem["listingID"]]));
+                $newStock = $listingDetails["inStock"] - $cartitem["quantity"];
                 $vendorDetails = mysqli_fetch_array(mysqli_execute_query($connection, "SELECT * FROM vendor WHERE vendorID = ?", [$listingDetails["vendorID"]]));
-                $newVendorWallet = $vendorDetails["eWalletAmount"] + ($listingDetails["price"] * $cartItem["quantity"]);
-                mysqli_execute_query($connection, "UPDATE listing SET inStock = ? WHERE listingID = ?", [$newStock, $cartItem["listingID"]]);
+                $newVendorWallet = $vendorDetails["eWalletAmount"] + ($listingDetails["price"] * $cartitem["quantity"]);
+                mysqli_execute_query($connection, "UPDATE listing SET inStock = ? WHERE listingID = ?", [$newStock, $cartitem["listingID"]]);
                 mysqli_execute_query($connection, "UPDATE vendor SET eWalletAmount = ? WHERE vendorID = ?", [$newVendorWallet, $vendorDetails["vendorID"]]);
             }
 
-            mysqli_execute_query($connection, "Delete FROM cartItem WHERE deliveryID = ?", [$deliveryID]);
+            mysqli_execute_query($connection, "Delete FROM cartitem WHERE deliveryID = ?", [$deliveryID]);
             mysqli_execute_query($connection, "Delete FROM delivery WHERE deliveryID = ?", [$deliveryID]);
-            mysqli_execute_query($connection, "Delete FROM deliveryMessage WHERE deliveryID = ?", [$deliveryID]);
-            $ratingHistory = mysqli_execute_query($connection, "SELECT * FROM userRatingHistory WHERE userType = ? AND userID = ? AND vendorID = ?", [$deliveryDetails["userType"], $deliveryDetails["userID"], $deliveryDetails["vendorID"]]);
+            mysqli_execute_query($connection, "Delete FROM deliverymessage WHERE deliveryID = ?", [$deliveryID]);
+            $ratingHistory = mysqli_execute_query($connection, "SELECT * FROM userratinghistory WHERE userType = ? AND userID = ? AND vendorID = ?", [$deliveryDetails["userType"], $deliveryDetails["userID"], $deliveryDetails["vendorID"]]);
             if (mysqli_num_rows($ratingHistory) <= 0){
-                mysqli_execute_query($connection, "INSERT INTO userRatingHistory (rated, ratingAmount, ratingType, userType, userID, vendorID) VALUES (0, 0, 'buyer', ?, ?, ?)", [$deliveryDetails["userType"], $deliveryDetails["userID"], $deliveryDetails["vendorID"]]);
-                mysqli_execute_query($connection, "INSERT INTO userRatingHistory (rated, ratingAmount, ratingType, userType, userID, vendorID) VALUES (0, 0, 'vendor', ?, ?, ?)", [$deliveryDetails["userType"], $deliveryDetails["userID"], $deliveryDetails["vendorID"]]);   
+                mysqli_execute_query($connection, "INSERT INTO userratinghistory (rated, ratingAmount, ratingType, userType, userID, vendorID) VALUES (0, 0, 'buyer', ?, ?, ?)", [$deliveryDetails["userType"], $deliveryDetails["userID"], $deliveryDetails["vendorID"]]);
+                mysqli_execute_query($connection, "INSERT INTO userratinghistory (rated, ratingAmount, ratingType, userType, userID, vendorID) VALUES (0, 0, 'vendor', ?, ?, ?)", [$deliveryDetails["userType"], $deliveryDetails["userID"], $deliveryDetails["vendorID"]]);   
             }
 
             $_SESSION["message"] = "Purchase was successful";

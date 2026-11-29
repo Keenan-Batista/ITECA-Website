@@ -57,11 +57,11 @@ echo "<body>";
             $connection = null;
             
             try{
-                $connection = new mysqli("sql110.infinityfree.com", "if0_42189270", "0hPbQOshRVNsm9b", "if0_42189270_c2cmarketplacedb");
+                $connection = new mysqli("sql108.infinityfree.com", "if0_43564464", "C1eB0WnUdOhr", "if0_43564464_c2cmarketplacedb");
                 echo "<div class='form-title'>";
                     $recordFound = false;
                     if ($_SESSION["userType"] == "vendor"){
-                        $ratings = mysqli_execute_query($connection, "SELECT * FROM userRatingHistory WHERE vendorID = ? AND rated = '0' AND ratingType ='buyer'", [$_SESSION["userID"]]);
+                        $ratings = mysqli_execute_query($connection, "SELECT * FROM userratinghistory WHERE vendorID = ? AND rated = '0' AND ratingType ='buyer'", [$_SESSION["userID"]]);
                         
                         if(mysqli_num_rows($ratings) > 0){
                             $recordFound = true;
@@ -79,7 +79,7 @@ echo "<body>";
                         }
                     }
 
-                    $ratings = mysqli_execute_query($connection, "SELECT * FROM userRatingHistory WHERE userType = ? AND userID = ? AND rated = '0' AND ratingType ='vendor'", [$_SESSION["userType"], $_SESSION["userID"]]); 
+                    $ratings = mysqli_execute_query($connection, "SELECT * FROM userratinghistory WHERE userType = ? AND userID = ? AND rated = '0' AND ratingType ='vendor'", [$_SESSION["userType"], $_SESSION["userID"]]); 
                     if(mysqli_num_rows($ratings) > 0){
                         $recordFound = true;
                         echo "<h2>Provide vendor ratings</h2>";

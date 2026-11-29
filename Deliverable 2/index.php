@@ -91,7 +91,7 @@ echo "<body>";
         $connection = null;
         
         try{
-            $connection = new mysqli("sql110.infinityfree.com", "if0_42189270", "0hPbQOshRVNsm9b", "if0_42189270_c2cmarketplacedb");
+            $connection = new mysqli("sql108.infinityfree.com", "if0_43564464", "C1eB0WnUdOhr", "if0_43564464_c2cmarketplacedb");
             if ($listingRecords = mysqli_execute_query($connection, $sqlStatement)){
                 if(mysqli_num_rows($listingRecords) > 0){
                     while($recordDetails = mysqli_fetch_array($listingRecords)){
@@ -123,8 +123,8 @@ echo "<body>";
                                             echo "<button type='submit' name='productBtn' id='productBtn' value='". $recordDetails["listingID"] ."'>Add to cart</button>";
                                         }
                                         else{
-                                            if ($cartItems = mysqli_execute_query($connection, "SELECT * FROM cartItem WHERE deliveryID = ? AND listingID = ?", [$deliveryDetails["deliveryID"], $recordDetails["listingID"]])){
-                                                if(mysqli_num_rows($cartItems) <= 0){
+                                            if ($cartitems = mysqli_execute_query($connection, "SELECT * FROM cartitem WHERE deliveryID = ? AND listingID = ?", [$deliveryDetails["deliveryID"], $recordDetails["listingID"]])){
+                                                if(mysqli_num_rows($cartitems) <= 0){
                                                     echo "<input type='hidden' name='vendorID' id='vendorID' value='". $recordDetails["vendorID"] ."'>";
                                                     echo "<button type='submit' name='productBtn' id='productBtn' value='". $recordDetails["listingID"] ."'>Add to cart</button>";
                                                 }

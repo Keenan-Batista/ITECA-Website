@@ -5,7 +5,7 @@ if (!isset($_SESSION["userID"]) && empty($_SESSION["userID"])){
 }
 $totalCost = 0;
 $totalItems = 0;
-$cartItems = null;
+$cartitems = null;
 $connectionActive = false;
 
 echo "<html lang='en'>";
@@ -41,7 +41,7 @@ echo "<body>";
         $connection = null;
         
         try{
-            $connection = new mysqli("sql110.infinityfree.com", "if0_42189270", "0hPbQOshRVNsm9b", "if0_42189270_c2cmarketplacedb");
+            $connection = new mysqli("sql108.infinityfree.com", "if0_43564464", "C1eB0WnUdOhr", "if0_43564464_c2cmarketplacedb");
             $connectionActive = true;
 
             echo "<div class='form-cartFlex'>";
@@ -52,7 +52,7 @@ echo "<body>";
                     if(mysqli_num_rows($deliveries) > 0){
                         while($deliveryDetails = mysqli_fetch_array($deliveries)){
                             $vendorDetails = mysqli_fetch_array(mysqli_execute_query($connection, "SELECT * FROM vendor WHERE vendorID = ?", [$deliveryDetails["vendorID"]]));
-                            $cartItems = mysqli_execute_query($connection, "SELECT * FROM cartItem WHERE deliveryID = ?", [$deliveryDetails["deliveryID"]]);
+                            $cartitems = mysqli_execute_query($connection, "SELECT * FROM cartitem WHERE deliveryID = ?", [$deliveryDetails["deliveryID"]]);
                             echo "<div class='form-deliveryForms'>";
                                 echo "<h2>". $vendorDetails["username"] ."</h2>";
                                 echo "<h3 class='form-cost'>Total cost: R". $deliveryDetails["totalCost"] ."</h3>";
@@ -122,8 +122,8 @@ echo "<body>";
                                     }
                                 echo "</form>";
 
-                                while($cartItem = mysqli_fetch_array($cartItems)){
-                                    $productItems = mysqli_fetch_array(mysqli_execute_query($connection, "SELECT * FROM listing WHERE listingID = ?", [$cartItem["listingID"]]));
+                                while($cartitem = mysqli_fetch_array($cartitems)){
+                                    $productItems = mysqli_fetch_array(mysqli_execute_query($connection, "SELECT * FROM listing WHERE listingID = ?", [$cartitem["listingID"]]));
                                     
                                     echo "<div class='form-listingList'>";
                                         echo "<div class='form-cartLeftItem'>";
@@ -132,19 +132,19 @@ echo "<body>";
                                         echo "</div>";
 
                                         echo "<div class='form-cartRightItem'>";
-                                            echo "<h3 class='form-cost'>Price: R ". $productItems["price"] * $cartItem["quantity"] ."</h3>";
+                                            echo "<h3 class='form-cost'>Price: R ". $productItems["price"] * $cartitem["quantity"] ."</h3>";
 
                                             echo "<div class='form-quantityBtn'>";
                                                 echo "<form action='updateQuantity.php' method='POST'>";
                                                     echo "<input type='hidden' id='deliveryID' name='deliveryID' value=". $deliveryDetails["deliveryID"] ."";
-                                                    echo "<h4>Quantity: </h4><input type='number' name='quantity' id='quantity' value='". $cartItem["quantity"] ."' min=1 max=". $productItems["inStock"] .">";
-                                                    echo "<button type='submit' name='updateBtn' id='updateBtn' value='". $cartItem["cartItemID"] ."'>Update quantity</button>";
+                                                    echo "<h4>Quantity: </h4><input type='number' name='quantity' id='quantity' value='". $cartitem["quantity"] ."' min=1 max=". $productItems["inStock"] .">";
+                                                    echo "<button type='submit' name='updateBtn' id='updateBtn' value='". $cartitem["cartitemID"] ."'>Update quantity</button>";
                                                 echo "</form>";
                                             echo "</div>";
 
                                             echo "<form action='removeFromCart.php' method='POST'>";
-                                                echo "<input type='hidden' id='deliveryID' name='deliveryID' value='". $cartItem["deliveryID"] ."'>";
-                                                echo "<button type='submit' class='form-redBtn' name='removeBtn' id='removeBtn' value='". $cartItem["cartItemID"] ."'>Remove</button>";
+                                                echo "<input type='hidden' id='deliveryID' name='deliveryID' value='". $cartitem["deliveryID"] ."'>";
+                                                echo "<button type='submit' class='form-redBtn' name='removeBtn' id='removeBtn' value='". $cartitem["cartitemID"] ."'>Remove</button>";
                                             echo "</form>";
                                         echo "</div>";
                                     echo "</div>";

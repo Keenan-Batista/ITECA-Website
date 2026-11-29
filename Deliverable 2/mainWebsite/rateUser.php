@@ -10,7 +10,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
     $connectionActive = false;
 
     try{
-        $connection = new mysqli("sql110.infinityfree.com", "if0_42189270", "0hPbQOshRVNsm9b", "if0_42189270_c2cmarketplacedb");
+        $connection = new mysqli("sql108.infinityfree.com", "if0_43564464", "C1eB0WnUdOhr", "if0_43564464_c2cmarketplacedb");
         mysqli_autocommit($connection, false);
         mysqli_begin_transaction($connection);
         $connectionActive = true;
@@ -20,14 +20,14 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
         $allRatings = null;
 
         if ($ratingType == "buyer"){
-            mysqli_execute_query($connection, "UPDATE userRatingHistory SET ratingAmount = ? WHERE userID = ? AND ratingType = 'buyer'", [$rating, $userID]);
-            mysqli_execute_query($connection, "UPDATE userRatingHistory SET rated = 1 WHERE userID = ? AND ratingType = 'buyer'", [$userID]);
-            $allRatings = mysqli_execute_query($connection, "SELECT * FROM userRatingHistory WHERE userID = ? AND rated = '1'", [$userID]);
+            mysqli_execute_query($connection, "UPDATE userratinghistory SET ratingAmount = ? WHERE userID = ? AND ratingType = 'buyer'", [$rating, $userID]);
+            mysqli_execute_query($connection, "UPDATE userratinghistory SET rated = 1 WHERE userID = ? AND ratingType = 'buyer'", [$userID]);
+            $allRatings = mysqli_execute_query($connection, "SELECT * FROM userratinghistory WHERE userID = ? AND rated = '1'", [$userID]);
         }
         else{
-            mysqli_execute_query($connection, "UPDATE userRatingHistory SET ratingAmount = ? WHERE vendorID = ? AND ratingType = 'vendor'", [$rating, $userID]);
-            mysqli_execute_query($connection, "UPDATE userRatingHistory SET rated = 1 WHERE vendorID = ? AND ratingType = 'vendor'", [$userID]);
-            $allRatings = mysqli_execute_query($connection, "SELECT * FROM userRatingHistory WHERE vendorID = ? AND rated = '1'", [$userID]);
+            mysqli_execute_query($connection, "UPDATE userratinghistory SET ratingAmount = ? WHERE vendorID = ? AND ratingType = 'vendor'", [$rating, $userID]);
+            mysqli_execute_query($connection, "UPDATE userratinghistory SET rated = 1 WHERE vendorID = ? AND ratingType = 'vendor'", [$userID]);
+            $allRatings = mysqli_execute_query($connection, "SELECT * FROM userratinghistory WHERE vendorID = ? AND rated = '1'", [$userID]);
         }
 
         while($ratingNum = mysqli_fetch_array($allRatings)){

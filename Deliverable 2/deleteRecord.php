@@ -13,7 +13,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
     }
     
     try{
-        $connection = new mysqli("sql110.infinityfree.com", "if0_42189270", "0hPbQOshRVNsm9b", "if0_42189270_c2cmarketplacedb");
+        $connection = new mysqli("sql108.infinityfree.com", "if0_43564464", "C1eB0WnUdOhr", "if0_43564464_c2cmarketplacedb");
         mysqli_autocommit($connection, false);
         mysqli_begin_transaction($connection);
         $connectionActive = true;
@@ -23,24 +23,24 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
             if ($recordType != "admin"){
                 $deliveryID = mysqli_fetch_array(mysqli_execute_query($connection, "SELECT deliveryID FROM delivery WHERE userID = ?", [$recordID]));  
                 mysqli_execute_query($connection, "Delete FROM delivery WHERE userID = ?", [$recordID]);
-                mysqli_execute_query($connection, "DELETE FROM deliveryMessage WHERE deliveryID = ?", [$deliveryID["deliveryID"]]);
-                mysqli_execute_query($connection, "Delete FROM cartItem WHERE deliveryID = ?", [$deliveryID["deliveryID"]]);
-                mysqli_execute_query($connection, "Delete FROM userRatingHistory WHERE userType = ? AND userID = ? AND rated = 0", [$userType, $recordID]);
+                mysqli_execute_query($connection, "DELETE FROM deliverymessage WHERE deliveryID = ?", [$deliveryID["deliveryID"]]);
+                mysqli_execute_query($connection, "Delete FROM cartitem WHERE deliveryID = ?", [$deliveryID["deliveryID"]]);
+                mysqli_execute_query($connection, "Delete FROM userratinghistory WHERE userType = ? AND userID = ? AND rated = 0", [$userType, $recordID]);
 
                 if ($recordType == 'vendor'){
-                    mysqli_execute_query($connection, "Delete FROM userRatingHistory WHERE vendorID = ? AND rated = 0", [$recordID]);
+                    mysqli_execute_query($connection, "Delete FROM userratinghistory WHERE vendorID = ? AND rated = 0", [$recordID]);
                     $listingDetails = mysqli_execute_query($connection, "SELECT * FROM listing WHERE vendorID = ?", [$recordID]);
                     if(mysqli_num_rows($listingDetails) > 0){
                         while($recordDetails = mysqli_fetch_array($listingDetails)){
                             unlink(substr($recordDetails["image"], 3));
-                            $cartItemDetails = mysqli_fetch_array(mysqli_execute_query($connection, "SELECT * FROM cartItem WHERE listingID = ?", [$recordDetails["listingID"]]));
+                            $cartitemDetails = mysqli_fetch_array(mysqli_execute_query($connection, "SELECT * FROM cartitem WHERE listingID = ?", [$recordDetails["listingID"]]));
                             mysqli_execute_query($connection, "Delete FROM listing WHERE listingID = ?", [$recordDetails["listingID"]]);
-                            mysqli_execute_query($connection, "Delete FROM cartItem WHERE listingID = ?", [$recordDetails["listingID"]]);
+                            mysqli_execute_query($connection, "Delete FROM cartitem WHERE listingID = ?", [$recordDetails["listingID"]]);
 
-                            $deliveryCartItems = mysqli_execute_query($connection, "SELECT * FROM cartItem WHERE deliveryID = ?", [$cartItemDetails["deliveryID"]]);
+                            $deliveryCartItems = mysqli_execute_query($connection, "SELECT * FROM cartitem WHERE deliveryID = ?", [$cartitemDetails["deliveryID"]]);
                             if (mysqli_num_rows($deliveryCartItems) <= 0){
-                                mysqli_execute_query($connection, "DELETE FROM delivery WHERE deliveryID = ?", [$cartItemDetails["deliveryID"]]);
-                                mysqli_execute_query($connection, "DELETE FROM deliveryMessage WHERE deliveryID = ?", [$cartItemDetails["deliveryID"]]);
+                                mysqli_execute_query($connection, "DELETE FROM delivery WHERE deliveryID = ?", [$cartitemDetails["deliveryID"]]);
+                                mysqli_execute_query($connection, "DELETE FROM deliverymessage WHERE deliveryID = ?", [$cartitemDetails["deliveryID"]]);
                             }
                         }
                     }
@@ -61,27 +61,27 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
         }
         else if ($recordType == "listing") {
             $listingDetails = mysqli_fetch_array(mysqli_execute_query($connection, "SELECT * FROM listing WHERE listingID = ?", [$recordID]));
-            $cartItems = mysqli_execute_query($connection, "SELECT * FROM cartItem WHERE listingID = ?", [$recordID]);
-            mysqli_execute_query($connection, "Delete FROM cartItem WHERE listingID = ?", [$recordID]);
+            $cartitems = mysqli_execute_query($connection, "SELECT * FROM cartitem WHERE listingID = ?", [$recordID]);
+            mysqli_execute_query($connection, "Delete FROM cartitem WHERE listingID = ?", [$recordID]);
             
-            if(mysqli_num_rows($cartItems) > 0){
-                while($cartItemDetails = mysqli_fetch_array($cartItems)){
-                    $deliveryCartItems = mysqli_execute_query($connection, "SELECT * FROM cartItem WHERE deliveryID = ?", [$cartItemDetails["deliveryID"]]);
-                    mysqli_execute_query($connection, "UPDATE delivery SET userApproval = 0 WHERE deliveryID = ?", [$cartItemDetails["deliveryID"]]);
-                    mysqli_execute_query($connection, "UPDATE delivery SET vendorApproval = 0 WHERE deliveryID = ?", [$cartItemDetails["deliveryID"]]);
+            if(mysqli_num_rows($cartitems) > 0){
+                while($cartitemDetails = mysqli_fetch_array($cartitems)){
+                    $deliveryCartItems = mysqli_execute_query($connection, "SELECT * FROM cartitem WHERE deliveryID = ?", [$cartitemDetails["deliveryID"]]);
+                    mysqli_execute_query($connection, "UPDATE delivery SET userApproval = 0 WHERE deliveryID = ?", [$cartitemDetails["deliveryID"]]);
+                    mysqli_execute_query($connection, "UPDATE delivery SET vendorApproval = 0 WHERE deliveryID = ?", [$cartitemDetails["deliveryID"]]);
                     if (mysqli_num_rows($deliveryCartItems) <= 0){
-                        mysqli_execute_query($connection, "DELETE FROM delivery WHERE deliveryID = ?", [$cartItemDetails["deliveryID"]]);
-                        mysqli_execute_query($connection, "DELETE FROM deliveryMessage WHERE deliveryID = ?", [$cartItemDetails["deliveryID"]]);
+                        mysqli_execute_query($connection, "DELETE FROM delivery WHERE deliveryID = ?", [$cartitemDetails["deliveryID"]]);
+                        mysqli_execute_query($connection, "DELETE FROM deliverymessage WHERE deliveryID = ?", [$cartitemDetails["deliveryID"]]);
                     }
                     else{
-                        $deliveryDetails = mysqli_fetch_array(mysqli_execute_query($connection, "SELECT * FROM delivery WHERE deliveryID = ?", [$cartItemDetails["deliveryID"]]));
-                        mysqli_execute_query($connection, "UPDATE delivery SET totalCost = ? WHERE deliveryID = ?", [($deliveryDetails["totalCost"] - ($listingDetails["price"] * $cartItemDetails["quantity"])), $cartItemDetails["deliveryID"]]);
+                        $deliveryDetails = mysqli_fetch_array(mysqli_execute_query($connection, "SELECT * FROM delivery WHERE deliveryID = ?", [$cartitemDetails["deliveryID"]]));
+                        mysqli_execute_query($connection, "UPDATE delivery SET totalCost = ? WHERE deliveryID = ?", [($deliveryDetails["totalCost"] - ($listingDetails["price"] * $cartitemDetails["quantity"])), $cartitemDetails["deliveryID"]]);
                     }
                 }
             }
         }
         else{
-            mysqli_execute_query($connection, "Delete FROM cartItem WHERE deliveryID = ?", [$recordID]);
+            mysqli_execute_query($connection, "Delete FROM cartitem WHERE deliveryID = ?", [$recordID]);
             $_SESSION["message"] = "Delivery has been cancelled successfully";
         }
 
@@ -92,7 +92,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
             $_SESSION["message"] = "Listing has been deleted successfully";
         }
         else if ($recordType == "delivery"){
-            mysqli_execute_query($connection, "DELETE FROM deliveryMessage WHERE deliveryID = ?", [$recordID]);
+            mysqli_execute_query($connection, "DELETE FROM deliverymessage WHERE deliveryID = ?", [$recordID]);
         }
         mysqli_commit($connection);
     }

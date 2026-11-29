@@ -54,7 +54,7 @@ echo "<body>";
             $connection = null;
             
             try{
-                $connection = new mysqli("sql110.infinityfree.com", "if0_42189270", "0hPbQOshRVNsm9b", "if0_42189270_c2cmarketplacedb");
+                $connection = new mysqli("sql108.infinityfree.com", "if0_43564464", "C1eB0WnUdOhr", "if0_43564464_c2cmarketplacedb");
                 $deliveries = mysqli_execute_query($connection, "SELECT * FROM delivery WHERE vendorID = ?", [$_SESSION["userID"]]);
                 
                 echo "<div class='form-title'>";
@@ -62,7 +62,7 @@ echo "<body>";
                         while($deliveryDetails = mysqli_fetch_array($deliveries)){
                             echo "<div class='form-deliveryForms'>";
                                 $spenderDetails = mysqli_fetch_array(mysqli_execute_query($connection, "SELECT * FROM ". $deliveryDetails["userType"] ." WHERE ". $deliveryDetails["userType"] ."ID = ?", [$deliveryDetails["userID"]]));
-                                $cartItems = mysqli_execute_query($connection, "SELECT * FROM cartItem WHERE deliveryID = ?", [$deliveryDetails["deliveryID"]]);
+                                $cartitems = mysqli_execute_query($connection, "SELECT * FROM cartitem WHERE deliveryID = ?", [$deliveryDetails["deliveryID"]]);
                                 echo "<h2>". $spenderDetails["username"] ."</h2>";
                                 echo "<h3 class='form-profit'>Total profit: R". $deliveryDetails["totalCost"] ."</h3>";
 
@@ -121,8 +121,8 @@ echo "<body>";
                                 echo "</div>";
 
                                 echo "<h2>Delivery items</h2><br>";
-                                while($cartItem = mysqli_fetch_array($cartItems)){
-                                    $productItems = mysqli_fetch_array(mysqli_execute_query($connection, "SELECT * FROM listing WHERE listingID = ?", [$cartItem["listingID"]]));
+                                while($cartitem = mysqli_fetch_array($cartitems)){
+                                    $productItems = mysqli_fetch_array(mysqli_execute_query($connection, "SELECT * FROM listing WHERE listingID = ?", [$cartitem["listingID"]]));
                                     
                                     echo "<div class='form-listingList'>";
                                         echo "<div class='form-cartLeftItem'>";
@@ -131,8 +131,8 @@ echo "<body>";
                                         echo "</div>";
 
                                         echo "<div class='form-cartRightItem'>";
-                                            echo "<h3 class='form-profit'>Price: R ". $productItems["price"] * $cartItem["quantity"] ."</h3>";
-                                            echo "<h4>Quantity: <input type='number' name='quantity' id='quantity' value='". $cartItem["quantity"] ."' min=1 max=". $productItems["inStock"] ." readonly></h4>";
+                                            echo "<h3 class='form-profit'>Price: R ". $productItems["price"] * $cartitem["quantity"] ."</h3>";
+                                            echo "<h4>Quantity: <input type='number' name='quantity' id='quantity' value='". $cartitem["quantity"] ."' min=1 max=". $productItems["inStock"] ." readonly></h4>";
                                         echo "</div>";
                                     echo "</div>";
                                 }

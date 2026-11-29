@@ -58,8 +58,8 @@ $connection = null;
 echo "<body>";
     echo "<div class='form-accountDetails'>";
         try{
-            $connection = new mysqli("sql110.infinityfree.com", "if0_42189270", "0hPbQOshRVNsm9b", "if0_42189270_c2cmarketplacedb");
-            $deliveryMessages = mysqli_execute_query($connection, "SELECT * FROM deliveryMessage WHERE deliveryID = ?", [$deliveryID]);
+            $connection = new mysqli("sql108.infinityfree.com", "if0_43564464", "C1eB0WnUdOhr", "if0_43564464_c2cmarketplacedb");
+            $deliverymessages = mysqli_execute_query($connection, "SELECT * FROM deliverymessage WHERE deliveryID = ?", [$deliveryID]);
             $deliveryDetails = mysqli_fetch_array(mysqli_execute_query($connection, "SELECT * FROM delivery WHERE deliveryID = ?", [$deliveryID]));
 
             if ($userType == 'user'){
@@ -72,24 +72,24 @@ echo "<body>";
             echo "<h1>". $otherUserDetails["username"] ."</h1>";
             echo "<hr>";
             echo "<div class='form-cartFlexItemLeft'>";
-                if (mysqli_num_rows($deliveryMessages) > 0){
-                    while ($deliveryMessage = mysqli_fetch_array($deliveryMessages)){
-                        if ($deliveryMessage["userTypeOrigin"] != $userType){
+                if (mysqli_num_rows($deliverymessages) > 0){
+                    while ($deliverymessage = mysqli_fetch_array($deliverymessages)){
+                        if ($deliverymessage["userTypeOrigin"] != $userType){
                             echo "<div class='form-leftMessage'>";
-                                echo "<p class='form-message '>". $deliveryMessage["message"] ."</p>";
+                                echo "<p class='form-message '>". $deliverymessage["message"] ."</p>";
                             echo "</div>";
 
                             echo "<div class='form-leftMessage form-leftTimeStamp'>";
-                                echo "<p class='form-message'>". $deliveryMessage["timeSent"] ."</p><br>";
+                                echo "<p class='form-message'>". $deliverymessage["timeSent"] ."</p><br>";
                             echo "</div>";
                         }
                         else{
                             echo "<div class='form-rightMessage'>";
-                                echo "<p class='form-message '>". $deliveryMessage["message"] ."</p>";
+                                echo "<p class='form-message '>". $deliverymessage["message"] ."</p>";
                             echo "</div>";
 
                             echo "<div class='form-rightMessage form-rightTimeStamp'>";
-                                echo "<p class='form-message'>". $deliveryMessage["timeSent"] ."</p><br>";
+                                echo "<p class='form-message'>". $deliverymessage["timeSent"] ."</p><br>";
                             echo "</div>";
                         }
                     }

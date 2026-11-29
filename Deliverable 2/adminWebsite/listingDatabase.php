@@ -56,7 +56,7 @@ echo "<body>";
             $connection = null;
 
             try{
-                $connection = new mysqli("sql110.infinityfree.com", "if0_42189270", "0hPbQOshRVNsm9b", "if0_42189270_c2cmarketplacedb");
+                $connection = new mysqli("sql108.infinityfree.com", "if0_43564464", "C1eB0WnUdOhr", "if0_43564464_c2cmarketplacedb");
                 echo "<div class='form-centeredBar'>";
                     echo "<form action='../searchDatabase.php' method='POST'>";
                         echo "<div class='form-searchBar'>";
